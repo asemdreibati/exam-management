@@ -8,26 +8,14 @@
                 <a href="{{ URL::previous() }}" class="btn btn-dark">Back</a>
             </div>
         </h1>
-        <?php
-        $rooms = [];
-        foreach ($course->rooms->toBase() as $room) {
-            array_push($rooms,$room->room_name);
-        }
-        $rooms = array_unique($rooms);
-        ?>
-        {{-- @dd($rooms) --}}
-@if(count($course->rooms->toBase()))
         <div class="container mt-4" style="direction:rtl">
                     <h1>{{$course->course_name}}</h1>
                     <h5>سنة المادة : {{ $course->studing_year }}</h5>
-                    <h5>التاريخ :  <span class="badge bg-danger">{{$course->rotationsProgram[0]->pivot->date}}</span></h5>
-                    <h5>الوقت :  <span class="badge bg-secondary">{{$course->rotationsProgram[0]->pivot->time}}</span></h5>
+                    <h5>التاريخ :  <span class="badge bg-danger">{{$course->pivot->date}}</span></h5>
+                    <h5>الوقت :  <span class="badge bg-secondary">{{$course->pivot->time}}</span></h5>
                     <h5>تفاصيل القاعات في مقرر {{$course->course_name}} : </h5>
                 <div class="course_rooms">
-                    @php $array_rooms_takes=[]; @endphp
-                    @foreach ($course->rooms()->wherePivot('rotation_id',$rotation->id)->get() as $room)
-                        @if(!in_array($room->id,$array_rooms_takes))
-                            @php array_push($array_rooms_takes,$room->id) @endphp
+                    @foreach ($course->distributionRoom()->wherePivot('rotation_id',$rotation->id)->orderBy('rooms.id')->get() as $room)
                             <div class="card" style="font-size: 15px;width: 24%; float:right;border: 1px solid #0d6efd73;margin:5px;">
                                 <img src="{{ asset('images\Exam_Time.png') }}" class="card-img-top" alt="Exam_Time">
                                 <div class="card-body" style="
@@ -57,10 +45,8 @@
                                 </div>
                             </div>
                         </div>
-                    @endif
                 @endforeach
             </div>
         </div>
-        @endif
     </div>
 @endsection

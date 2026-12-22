@@ -42,8 +42,7 @@ days) is affected.
    whose account is deactivated.
 9. ~~**The distribution of students can wipe the staff.**~~ Fixed 2026-12-22: it
    is refused, like resetting the rooms, while staff are assigned.
-10. **The course page shows the date of another rotation** once a course belongs
-    to more than one (`courses/show.blade.php` reads `rotationsProgram[0]`).
+10. ~~**The course page shows the date of another rotation.**~~ Fixed 2026-12-22.
 11. ~~**The exam program table puts courses under the wrong study year.**~~ Fixed
     2026-12-22, on the objection pages too.
 12. ~~**Exam dates are not checked against the rotation.**~~ Fixed 2026-12-22.

@@ -149,6 +149,9 @@ class CourseRotationController extends Controller
         if ($rotation_end_time <= $today_time)
             $expire_rotation_date=true;
 
+        // The course as part of this rotation, with the date and time of this exam.
+        $course = $rotation->coursesProgram()->findOrFail($course->id);
+
         return view('Rotations.ExamProgram.courses.show',compact('course','rotation','expire_rotation_date'));
     }
 

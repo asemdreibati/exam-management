@@ -415,3 +415,13 @@ Found by installing the project from scratch on PHP 8.3 and MariaDB. Details in
 - The program page loaded every staff assignment of the rotation several times
   just to decide which buttons to show; it now asks the database a yes/no
   question once.
+
+### 2026-12-22: the page of an exam shows its own date and all its rooms
+
+- It showed the date and time of the first rotation the course ever belonged to.
+  From the second rotation on, that was the wrong exam.
+- Rooms without staff were missing from the page, and a course with no staff at
+  all gave an empty page. Every room is listed now, so an admin can open an
+  unstaffed one and assign somebody.
+- A course that is not in the rotation gives a 404 instead of a page with
+  another rotation's data.
