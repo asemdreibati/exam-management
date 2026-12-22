@@ -38,7 +38,7 @@ How the system assigns faculty members to exam rooms as **room heads**,
 |---|---|
 | `course_rotation` | The exam program: course, `date`, `time`, `duration` (`"H:MM"`). |
 | `course_room_rotation` | The rooms each course's students sit in. |
-| `initial_members_for_each_rotation` | Who may be a room head (`options = {"1":"on"}`), a secretary (`{"2":"on"}`) or both (`{"1":"on","2":"on"}`). |
+| `initial_members_for_each_rotation` | Who may be a room head (`options = {"1":"on"}`), a secretary (`{"2":"on"}`) or both (`{"1":"on","2":"on"}`). Read it with `Rotation::roomHeads()` and `secretaries()`: MySQL formats JSON itself, so comparing the text finds nobody there. |
 | `users` | `number_of_observation` (quota), `role` (`دكتور` = doctor), `temporary_role`, `is_active` (takes part in invigilation; see [accounts.md](accounts.md)). |
 | `course_rotation_user` | Objections: courses a member cannot observe. The objection form records every course held at the same date and time. |
 | `course_teacher` | Courses a doctor teaches; a doctor never observes them. |

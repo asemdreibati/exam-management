@@ -91,5 +91,20 @@ class Rotation extends Model
     public function initial_members(){//many to many between Rotation & User
         return $this->belongsToMany('App\Models\User','initial_members_for_each_rotation')->withPivot('rotation_id','user_id','options')->withTimestamps();
     }
-    
+
+    /**
+     * `options` holds the boxes ticked for a member: {"1":"on"} for head of a
+     * room, {"2":"on"} for secretary, or both. Ask for the key instead of
+     * comparing the text: MySQL keeps JSON in a format of its own, where such a
+     * comparison never matches.
+     */
+    public function roomHeads()
+    {
+        return $this->initial_members()->whereJsonContainsKey('initial_members_for_each_rotation.options->1');
+    }
+
+    public function secretaries()
+    {
+        return $this->initial_members()->whereJsonContainsKey('initial_members_for_each_rotation.options->2');
+    }
 }

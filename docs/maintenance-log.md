@@ -523,3 +523,15 @@ Found by installing the project from scratch on PHP 8.3 and MariaDB. Details in
   an existing database, which works without them but could not be moved to
   MySQL 8.4: loading its dump there stopped with the same error. On a copy of the
   existing database, the distribution returned the same result before and after.
+
+### 2026-12-22: the distribution finds heads of rooms and secretaries on MySQL
+
+- On MySQL, distributing the members always ended with the warning that there are
+  not enough heads of rooms, and the users page listed everybody as an observer.
+  The boxes ticked for a member are stored as JSON and were looked up by comparing
+  the text, which only works on MariaDB, where JSON is plain text. The existing
+  installation uses MariaDB and was not affected.
+- `Rotation::roomHeads()` and `Rotation::secretaries()` are the only definition of
+  these two roles now. On MariaDB they return the same members in the same order as
+  before, on the existing data and on 40 random rotations.
+- The users page works these lists out once instead of once per member.

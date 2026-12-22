@@ -12,8 +12,8 @@ use Illuminate\Support\Facades\DB;
  * handful of queries.
  *
  * Wherever the legacy algorithm depended on the order rows came back in
- * (member pools, course order, room order), the same queries are used so
- * ties are broken exactly as before.
+ * (member pools, course order, room order), the queries return the same
+ * order, so ties are broken exactly as before.
  */
 final class RotationData
 {
@@ -97,25 +97,17 @@ final class RotationData
     }
 
     /**
-     * Member pools per role, selected with the original queries.
+     * Member pools per role, in the order of the original queries.
      *
      * @return array<string, int[]>
      */
     private static function loadPools(Rotation $rotation): array
     {
         $doctors = User::where('role', self::DOCTOR)->toBase()->get()->pluck('id')->toArray();
-        $roomHeads = $rotation->initial_members()
-            ->wherePivot('options', '{"1":"on"}')
-            ->orWherePivot('options', '{"1":"on","2":"on"}')
-            ->wherePivot('rotation_id', $rotation->id)
-            ->toBase()->get()->pluck('id')->toArray();
+        $roomHeads = $rotation->roomHeads()->toBase()->get()->pluck('id')->toArray();
         $roomHeads = array_unique(array_merge(array_intersect($doctors, $roomHeads), $roomHeads));
 
-        $secretaries = $rotation->initial_members()
-            ->wherePivot('options', '{"2":"on"}')
-            ->orWherePivot('options', '{"1":"on","2":"on"}')
-            ->wherePivot('rotation_id', $rotation->id)
-            ->toBase()->get()->pluck('id')->toArray();
+        $secretaries = $rotation->secretaries()->toBase()->get()->pluck('id')->toArray();
 
         $observers = array_merge(array_unique(array_merge(
             User::where('is_active', 1)->where('temporary_role')->whereNotIn('id', $roomHeads)->toBase()->get()->pluck('id')->toArray(),

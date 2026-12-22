@@ -109,9 +109,10 @@ class DistributionInvariantsTest extends TestCase
      */
     private function pools(Rotation $rotation): array
     {
-        $options = DB::table('initial_members_for_each_rotation')->where('rotation_id', $rotation->id)->pluck('options', 'user_id');
-        $heads = $options->filter(fn ($o) => in_array($o, [DistributionScenario::ROOM_HEAD, DistributionScenario::ROOM_HEAD_AND_SECRETARY], true))->keys()->all();
-        $secretaries = $options->filter(fn ($o) => in_array($o, [DistributionScenario::SECRETARY, DistributionScenario::ROOM_HEAD_AND_SECRETARY], true))->keys()->all();
+        $members = DB::table('initial_members_for_each_rotation')->where('rotation_id', $rotation->id)->get();
+        $ticked = fn (int $box) => $members->filter(fn ($member) => isset(json_decode($member->options, true)[$box]))->pluck('user_id')->all();
+        $heads = $ticked(1);
+        $secretaries = $ticked(2);
         $observers = DB::table('users')->where('is_active', 1)->whereNull('temporary_role')->pluck('id')
             ->merge($secretaries)->diff($heads)->unique()->values()->all();
 

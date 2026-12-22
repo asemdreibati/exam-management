@@ -3,6 +3,12 @@
 @section('content')
     @php
         $latest_rotation=App\Models\Rotation::latest()->first();
+        $room_heads=$latest_rotation?->roomHeads()->toBase()->get()->pluck('id')->toarray() ?? [];
+        $secertaries=$latest_rotation?->secretaries()->toBase()->get()->pluck('id')->toarray() ?? [];
+        $observers=array_merge(
+            App\Models\User::where('is_active',1)->where('temporary_role')->whereNotIn('id',$room_heads)->toBase()->get()->pluck('id')->toarray()
+            ,array_diff($secertaries,$room_heads)
+        );
     @endphp
     <div class="bg-light p-4 rounded">
         <div class="row">
@@ -160,18 +166,6 @@
                     @else
                         @foreach($users as $user)
                         @php
-                                $room_heads=$latest_rotation?->initial_members()->wherePivot('options','{"1":"on"}')->
-                                                        orWherePivot('options','{"1":"on","2":"on"}')->
-                                                        wherePivot('rotation_id',$latest_rotation->id)->
-                                                        toBase()->get()->pluck('id')->toarray() ?? [];
-                                $secertaries=$latest_rotation?->initial_members()->wherePivot('options','{"2":"on"}')->
-                                                                                orWherePivot('options','{"1":"on","2":"on"}')->
-                                                                                wherePivot('rotation_id',$latest_rotation->id)->
-                                                                                toBase()->get()->pluck('id')->toarray() ?? [];
-                                $observers=array_merge(array_unique(array_merge(
-                                    App\Models\User::where('is_active',1)->where('temporary_role')->whereNotIn('id',$room_heads)->toBase()->get()->pluck('id')->toarray()
-                                    ,App\Models\User::whereIn('id',$secertaries)->whereNotIn('id',$room_heads)->toBase()->get()->pluck('id')->toarray()
-                                )));
                         $roles=[];
                         if(in_array($user->id,$room_heads)){ array_push($roles,"رئيس قاعة");}
                         if(in_array($user->id,$secertaries)) {array_push($roles,"أمين سر");}
