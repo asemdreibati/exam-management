@@ -30,10 +30,11 @@ class RoomAssignmentTest extends TestCase
         parent::setUp();
 
         $this->facultyId = DB::table('faculties')->insertGetId(['name' => 'Faculty']);
+        $admin = User::factory()->admin()->create(['faculty_id' => $this->facultyId]);
         foreach (['A', 'B', 'C', 'D'] as $name) {
             $this->courses[$name] = DB::table('courses')->insertGetId(['course_name' => $name, 'studing_year' => 1, 'semester' => 1, 'faculty_id' => $this->facultyId]);
         }
-        foreach (['R1', 'R2', 'R3'] as $name) {
+        foreach (['R1', 'R2', 'R3', 'R4'] as $name) {
             $this->rooms[$name] = DB::table('rooms')->insertGetId(['room_name' => $name, 'capacity' => 40, 'extra_capacity' => 10, 'faculty_id' => $this->facultyId]);
         }
         foreach (['head', 'secretary', 'observer', 'new head', 'new secretary', 'new observer', 'elsewhere'] as $name) {
@@ -46,10 +47,10 @@ class RoomAssignmentTest extends TestCase
             $this->exam('A', '09:00', 'R1', ['head', 'secretary', 'observer']);
             $this->exam('B', '10:00', 'R1', ['head', 'secretary', 'observer']);
             $this->exam('C', '09:00', 'R3', ['elsewhere']);
-            $this->exam('D', '14:00', 'R1', ['head', 'secretary', 'observer']);
+            $this->exam('D', '14:00', 'R1', ['elsewhere']);
         }
 
-        $this->actingAs(User::factory()->admin()->create(['faculty_id' => $this->facultyId]));
+        $this->actingAs($admin);
     }
 
     public function test_a_change_applies_to_the_exams_in_the_room_at_that_time_only(): void
@@ -124,11 +125,26 @@ class RoomAssignmentTest extends TestCase
         $before = $this->assignments();
 
         // One room stays, one is given up, one is new, and one was deleted while the page was open.
-        $this->chooseRooms('A', [$this->rooms['R1'], $this->rooms['R3'], 999])->assertSessionHas('success');
+        $this->chooseRooms('A', [$this->rooms['R1'], $this->rooms['R4'], 999])->assertSessionHas('success');
 
         $after = $this->assignments();
-        $this->assertSame(['2026 A R3' => '0 students'], array_diff_assoc($after, $before));
+        $this->assertSame(['2026 A R4' => '0 students'], array_diff_assoc($after, $before));
         $this->assertSame(['2026 A R2' => '5 students, RoomHead new head'], array_diff_assoc($before, $after));
+    }
+
+    public function test_an_exam_that_gets_a_used_room_gets_the_staff_that_is_there(): void
+    {
+        $before = $this->assignments();
+
+        $this->chooseRooms('C', [$this->rooms['R1'], $this->rooms['R3']]);
+
+        // A and B are in R1 at that time. D is there later with other members.
+        $this->assertSame(
+            ['2026 C R1' => '0 students, RoomHead head, Secertary secretary, Observer observer'],
+            array_diff_assoc($this->assignments(), $before),
+        );
+        $html = $this->get($this->page('C', 'R1'))->assertOk()->getContent();
+        $this->assertSame(3, preg_match_all('/<input[^>]*name="(roomheads|secertaries|observers)\[[^>]*checked/', $html));
     }
 
     public function test_an_exam_keeps_at_least_one_room(): void

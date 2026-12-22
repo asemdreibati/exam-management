@@ -666,3 +666,10 @@ a course that is missing here puts a doctor into the exam of their own course.
   secretary, so the distribution would have had too few of them.
 - Submitting the first form twice ended in an error page. The later list replaces
   the earlier one now.
+
+### 2026-12-22: an exam that gets a used room also gets its staff
+
+- When a room that another exam uses at the same time was ticked in the list of
+  rooms, the page of that room showed no staff for the new exam. Saving the number
+  of students there removed the staff of the other exam. The exam now gets the
+  members who are in the room, so the page shows them and saving keeps them.

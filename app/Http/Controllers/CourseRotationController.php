@@ -9,7 +9,6 @@ use App\Models\Course;
 use App\Models\Room;
 use App\Services\Distribution\RoomAssignment;
 use App\Http\Controllers\MaxMinRoomsCapacity\Stock;
-use Illuminate\Support\Facades\DB;
 
 class CourseRotationController extends Controller
 {
@@ -107,7 +106,7 @@ class CourseRotationController extends Controller
         'common_rooms_ids','disabled_common_rooms_send','occupied_number_of_students_in_this_course',
         'entered_students_number','date','time','duration'));
     }
-    public function update(Request $request, Rotation $rotation, Course $course)
+    public function update(Request $request, Rotation $rotation, Course $course, RoomAssignment $assignment)
     {
         $chosen = Room::whereKey(array_values((array) $request->rooms))->pluck('id');
 
@@ -115,14 +114,7 @@ class CourseRotationController extends Controller
             return redirect()->back()->withDanger(__('عذراً، يجب أن تحدد قاعة واحدة على الأقل'));
         }
 
-        $rooms = fn () => $course->distributionRoom()->withPivotValue('rotation_id', $rotation->id);
-        $current = $rooms()->pluck('id');
-
-        // Rooms that stay chosen are not written, so they keep their students and staff.
-        DB::transaction(function () use ($rooms, $current, $chosen) {
-            $rooms()->detach($current->diff($chosen));
-            $rooms()->attach($chosen->diff($current), ['num_student_in_room' => 0]);
-        });
+        $assignment->chooseRooms($rotation, $course, $chosen);
 
         return redirect()->route("rotations.program.show",[$rotation->id])
         ->withSuccess(__(' تم تعديل مقرر'.$course->course_name.' بنجاح '));
