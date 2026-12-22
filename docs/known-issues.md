@@ -51,9 +51,8 @@ days) is affected.
 
 ### Limits that show with real use
 
-13. **The Excel export is slow** and gets slower with every rotation: 22 seconds
-    and 6,104 queries for the existing rotation. Rooms without staff are missing
-    from the file.
+13. ~~**The Excel export is slow**, and rooms without staff are missing.~~ Fixed
+    2026-12-22.
 14. **Only the newest rotation is visible.** Creating the next one hides the
     current one from members' home page and menu.
 15. **Deleting a member, room or course deletes it from past rotations**, and

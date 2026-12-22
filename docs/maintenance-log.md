@@ -380,3 +380,18 @@ Found by installing the project from scratch on PHP 8.3 and MariaDB. Details in
   and keeps what was entered.
 - The date field is limited to the rotation by the page itself. The script that
   did it only worked after a click and with jQuery loaded; it is deleted.
+
+### 2026-12-22: the Excel file of observations is fast and complete
+
+- The export looked up every name separately and searched all assignments again
+  for every room, including rooms of other rotations. It now needs 2 queries
+  instead of 6,103, and 0.4 s instead of 45 s for the existing rotation (measured
+  one after the other on the same machine).
+- **Users will notice** that rooms nobody is assigned to are now in the file, with
+  empty staff cells. They were left out, so a missing assignment could not be
+  seen there.
+- Compared cell by cell with the previous file of the existing rotation: same
+  layout, styles, rooms, students and names. Only exams held at the same time
+  can come in another order; they are now always in course order.
+- Removed an unfinished export of a single day: no route led to it and its class
+  does not exist.

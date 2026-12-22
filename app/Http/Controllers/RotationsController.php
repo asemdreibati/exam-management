@@ -14,7 +14,6 @@ use App\Services\Seating\StudentSeating;
 
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\ObservationsExport;
-use App\Exports\exportObservationsInSpecificDay;
 use App\Imports\UsersImport;
 class RotationsController extends Controller
 {
@@ -179,11 +178,6 @@ public function distributeMembersOfFaculty(Rotation $rotation, MembersDistributo
     public function exportObservations(Rotation $rotation)
     {
         return Excel::download(new ObservationsExport($rotation), 'المراقبات الإمتحانية.xlsx');
-        //return redirect()->back()->withSuccess(__('تم تحميل ملف المراقبات بنجاح'));
-    }
-    public function exportObservationsInSpecificDay(Rotation $rotation,$day)
-    {
-        return Excel::download(new exportObservationsInSpecificDay($rotation,$day), 'المراقبات الإمتحانية.xlsx');
         //return redirect()->back()->withSuccess(__('تم تحميل ملف المراقبات بنجاح'));
     }
     // /**
