@@ -38,6 +38,8 @@ class UsersController extends Controller
         'city',
     ];
 
+    private const LAST_ADMIN_MESSAGE = 'هذا آخر مدير في النظام. عيّن مديراً آخر أولاً.';
+
     public function search(Request $request)
     {
         $se = $request->se;
@@ -192,6 +194,8 @@ class UsersController extends Controller
      */
     public function update(User $user, UpdateUserRequest $request)
     {
+        $wasLastAdmin = $this->isLastAdmin($user);
+
         if ($request->filled(['old_password', 'new_password', 'new_password_verification'])
             && $request->user()->is($user)) {
             if (!Hash::check($request->old_password, $user->password)) {
@@ -212,6 +216,10 @@ class UsersController extends Controller
             $user->property = $this->propertyLabel($request->property);
         }
 
+        if ($wasLastAdmin && !$user->isAdmin()) {
+            return redirect()->back()->withDanger(__(self::LAST_ADMIN_MESSAGE));
+        }
+
         $user->save();
 
         return redirect()->route('users.index')
@@ -227,6 +235,10 @@ class UsersController extends Controller
      */
     public function destroy(User $user)
     {
+        if ($this->isLastAdmin($user)) {
+            return redirect()->back()->withDanger(__(self::LAST_ADMIN_MESSAGE));
+        }
+
         $user->delete();
 
         return redirect()->route('users.index')
@@ -307,6 +319,14 @@ class UsersController extends Controller
     }
 
 
+
+    /**
+     * Whether nobody could manage the system without this user.
+     */
+    private function isLastAdmin(User $user): bool
+    {
+        return $user->isAdmin() && User::admins()->whereKeyNot($user->id)->doesntExist();
+    }
 
     /**
      * Map the property option submitted by the user forms to its label.

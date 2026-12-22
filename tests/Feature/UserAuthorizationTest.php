@@ -120,6 +120,35 @@ class UserAuthorizationTest extends TestCase
         $this->assertNull($user->fresh());
     }
 
+    public function test_the_last_admin_cannot_be_deleted(): void
+    {
+        $admin = $this->makeAdmin();
+
+        $this->actingAs($admin)->delete(route('users.destroy', $admin))->assertSessionHas('danger');
+        $this->assertNotNull($admin->fresh());
+
+        $other = $this->makeAdmin();
+        $this->actingAs($admin)->delete(route('users.destroy', $other))->assertRedirect(route('users.index'));
+        $this->assertNull($other->fresh());
+    }
+
+    public function test_the_last_admin_cannot_lose_the_admin_role(): void
+    {
+        $admin = $this->makeAdmin();
+        $demotion = ['email' => 'renamed@example.com', 'username' => $admin->username, 'temporary_role' => ''];
+
+        $this->actingAs($admin)->patch(route('users.update', $admin), $demotion)->assertSessionHas('danger');
+        $this->assertTrue($admin->fresh()->isAdmin());
+        $this->assertSame($admin->email, $admin->fresh()->email);
+
+        // Moving between the two admin roles is allowed, and so is stepping down once another admin exists.
+        $this->actingAs($admin)->patch(route('users.update', $admin), ['temporary_role' => 'عميد'] + $demotion);
+        $this->assertSame('عميد', $admin->fresh()->temporary_role);
+        $this->makeAdmin();
+        $this->actingAs($admin->fresh())->patch(route('users.update', $admin), $demotion);
+        $this->assertFalse($admin->fresh()->isAdmin());
+    }
+
     public function test_non_admin_cannot_manage_accounts_or_observation_counts(): void
     {
         $user = $this->makeUser();

@@ -315,3 +315,9 @@ Found by installing the project from scratch on PHP 8.3 and MariaDB. Details in
 - `FirstRunTest` goes from an empty database to the first rotation through the
   same pages an admin uses.
 - **Operators:** nothing to do on an existing installation.
+
+### 2026-12-22: the last admin stays
+
+- Deleting the last admin, or changing their temporary role to one without
+  admin rights, is refused with a message. Either used to leave a system nobody
+  could manage, with no way back except the database.
