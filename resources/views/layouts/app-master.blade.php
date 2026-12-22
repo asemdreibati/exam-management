@@ -2498,7 +2498,7 @@ div.h4 {
     // cubicPopUp.style.display="block";
     // cubicPopUp.classList.add("show");
     setTimeout(() => {
-          navigation.style.display="none";
+          navigation?.style.setProperty("display", "none"); // guests have no such indicator
           //to remove cubic after invoke the function `showPopUpCubic` afte invoke  with 400ms will removes
           cubicPopUp.style.display="none";
           cubicPopUp.classList.remove("show");

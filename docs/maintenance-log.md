@@ -583,3 +583,9 @@ Found by installing the project from scratch on PHP 8.3 and MariaDB. Details in
 ### 2026-12-22: "رئيس قاعة" spelled correctly in the observations
 
 - The table of a member's own observations said "رئيس فاعة".
+
+### 2026-12-22: no script errors for visitors who are not signed in
+
+- The scripts of the page frame looked for a button and an indicator that only
+  signed-in users have, and stopped with two errors on the start page. No visible
+  change; the console of the browser is clean now.

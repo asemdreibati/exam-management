@@ -161,7 +161,8 @@ let nav_btn_external=document.getElementById("nav_btn_external");
 let nav_btn_internal=document.getElementById("nav_btn_internal");
 let nav_content_external=document.getElementById("nav_content_external");
 let nav_content_internal=document.getElementById("nav_content_internal");
-nav_btn_internal.addEventListener("click",()=>{
+// Guests have neither this button nor the menu it opens.
+nav_btn_internal?.addEventListener("click",()=>{
   if(!nav.classList.contains("show")){
     nav_content_external.style.display="block";
   }
