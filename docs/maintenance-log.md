@@ -657,3 +657,12 @@ a course that is missing here puts a doctor into the exam of their own course.
   used to show an empty form again.
 - **Admins:** a member who reports an error page while changing objections before
   this date should check their list.
+
+### 2026-12-22: the list of initial members is saved completely or not at all
+
+- Changing the list deleted it first and saved the members one by one. If one of
+  them had been deleted since the page was opened, an error page followed and the
+  rest of the list was missing. The list decides who can become head of a room or
+  secretary, so the distribution would have had too few of them.
+- Submitting the first form twice ended in an error page. The later list replaces
+  the earlier one now.

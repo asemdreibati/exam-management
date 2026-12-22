@@ -123,15 +123,7 @@ public function distributeMembersOfFaculty(Rotation $rotation, MembersDistributo
 
     public function store_initial_members(Request $request, Rotation $rotation)
     {
-        if(isset($request->users)){
-            foreach ($request->users as $user_id => $options)
-                $rotation->initial_members()->attach($user_id,['options'=> json_encode($options)]);
-        }else{
-            return redirect()->back()
-            ->withWarning(__('please select at least on user'));
-        }
-        return redirect()->route('rotations.program.show',$rotation->id)
-            ->withSuccess(__('store members successfully.'));
+        return $this->saveInitialMembers($request, $rotation, 'store members successfully.');
     }
     public function edit_initial_members(Rotation $rotation)
     {
@@ -148,16 +140,28 @@ public function distributeMembersOfFaculty(Rotation $rotation, MembersDistributo
     }
     public function update_initial_members(Request $request, Rotation $rotation)
     {
-        if(isset($request->users)){
-            $rotation->initial_members()->detach();
-            foreach ($request->users as $user_id => $options)
-                $rotation->initial_members()->attach($user_id,['options'=> json_encode($options)]);
-        }else{
+        return $this->saveInitialMembers($request, $rotation, 'update members successfully.');
+    }
+
+    /**
+     * Both pages submit the whole list: the ticked roles per member id.
+     */
+    private function saveInitialMembers(Request $request, Rotation $rotation, string $message)
+    {
+        $options = (array) $request->users;
+        $memberIds = User::whereKey(array_keys($options))->pluck('id');
+
+        if ($memberIds->isEmpty()) {
             return redirect()->back()
             ->withWarning(__('please select at least on user'));
         }
-        return redirect()->route('rotations.program.show',$rotation->id)
-            ->withSuccess(__('update members successfully.'));
+
+        DB::transaction(fn () => $rotation->initial_members()->sync(
+            $memberIds->mapWithKeys(fn (int $id) => [$id => ['options' => json_encode($options[$id])]])
+        ));
+
+        return redirect()->route('rotations.program.show', $rotation->id)
+            ->withSuccess(__($message));
     }
     public function showObservationsInSpecificRotationForSpecificUser(Rotation $rotation, User $user){
         list($all_rotations_table, $observations_number_in_latest_rotation)=Stock::calcInfoForEachRotationForSpecificuser($user);
