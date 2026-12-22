@@ -32,7 +32,8 @@ class PasswordTest extends TestCase
 
     public function test_a_member_changes_their_password(): void
     {
-        $this->actingAs($this->member)->get(route('users.edit', $this->member))->assertOk()->assertSee(route('users.password', $this->member), false);
+        $page = $this->actingAs($this->member)->get(route('users.edit', $this->member))->assertOk()->assertSee(route('users.password', $this->member), false);
+        $this->assertSame(1, substr_count($page->getContent(), 'id="password"'), 'The label must belong to the field.');
 
         // The space at the end belongs to the password: the login form keeps it as well.
         $this->change($this->member, 'new-password ', 'old-password')->assertRedirect(route('users.edit', $this->member))->assertSessionHas('success');

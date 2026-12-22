@@ -1,4 +1,4 @@
-<form method="post" action="{{ route('users.password', $user->id) }}" id="password" class="mt-5" dir="rtl" style="scroll-margin-top: 80px;">
+<form method="post" action="{{ route('users.password', $user->id) }}" id="change-password" class="mt-5" dir="rtl" style="scroll-margin-top: 80px;">
     @method('patch')
     @csrf
     <h4>تغيير كلمة المرور</h4>

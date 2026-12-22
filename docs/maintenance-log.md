@@ -741,3 +741,8 @@ a course that is missing here puts a doctor into the exam of their own course.
 - Switching a doctor on in the users list also puts them on the list of members of
   the newest rotation, as a head of a room. If they were on it already, the button
   ended in an error page and never worked. Now their entry is updated.
+
+### 2026-12-22: the label of the new password belongs to its field
+
+- The form for changing a password and its first field had the same id. A click on
+  "كلمة المرور الجديدة" now goes to the field, and screen readers read it out.

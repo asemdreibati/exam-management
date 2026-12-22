@@ -45,6 +45,6 @@ class PasswordRequest extends FormRequest
      */
     protected function getRedirectUrl(): string
     {
-        return route('users.edit', $this->route('user')).'#password';
+        return route('users.edit', $this->route('user')).'#change-password';
     }
 }
