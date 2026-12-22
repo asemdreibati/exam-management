@@ -8,6 +8,7 @@ use App\Models\Room;
 use App\Models\Course;
 use App\Models\Rotation;
 use App\Models\User;
+use App\Services\Seating\ExamSlot;
 
 class Stock extends Controller
 {
@@ -34,20 +35,6 @@ class Stock extends Controller
         }
         return $min_distribution_count;
     }
-    public static function isAvailableRoom($rotation, $course, $room){
-        $curr_date=$rotation->coursesProgram()->where('id',$course->id)->first()->pivot->date;
-        $curr_time=$rotation->coursesProgram()->where('id',$course->id)->first()->pivot->time;
-        $curr_duration=$rotation->coursesProgram()->where('id',$course->id)->first()->pivot->duration;
-
-        foreach (Course::with('distributionRoom')->whereHas('distributionRoom', function($query) use($room,$rotation){
-        $query->where('room_id',$room->id)->where('rotation_id',$rotation->id);})->toBase()->get() as $courseM)
-                if((count($rotation->coursesProgram()->wherePivot('date',$curr_date)->wherePivot('time','>=',$curr_time)->wherePivot('time','<=',gmdate('H:i:s',strtotime($curr_time)+strtotime($curr_duration)))->where('id',$courseM->id)->get())
-                ||  count($rotation->coursesProgram()->wherePivot('date',$curr_date)->wherePivot('time','<=',$curr_time)->wherePivot('time','>=',gmdate('H:i:s',strtotime($curr_time)-strtotime($curr_duration)))->where('id',$courseM->id)->get())))
-                        return false;
-
-                return true;
-    }
-
 
 //////////////////edit___________________///////////////////
 
@@ -98,12 +85,9 @@ class Stock extends Controller
         $disabled_rooms=[];
         $joining_rooms=[];
         $courses_common_with_time=[];
-        list($date, $time, $duration)=Stock::getDateTimeDuration_ForThisCourse($rotation, $course);
-        // foreach (Course::with('rotationsProgram')->whereHas('rotationsProgram', function($query) use($rotation){
-        //     $query->where('rotation_id',$rotation->id);})->where('id','!=',$course->id)->get() as $course_whithin_range_time) {
+        $slot=ExamSlot::of($rotation->coursesProgram()->where('id',$course->id)->first()->pivot);
             foreach ($rotation->coursesProgram()->where('id','!=',$course->id)->get() as $course_whithin_range_time){
-                if((count($rotation->coursesProgram()->wherePivot('date',$date)->wherePivot('time','>=',$time)->wherePivot('time','<=',gmdate('H:i:s',strtotime($time)+strtotime($duration)))->where('id',$course_whithin_range_time->id)->toBase()->get())
-                ||  count($rotation->coursesProgram()->wherePivot('date',$date)->wherePivot('time','<=',$time)->wherePivot('time','>=',gmdate('H:i:s',strtotime($time)-strtotime($duration)))->where('id',$course_whithin_range_time->id)->toBase()->get())))
+                if($slot->overlaps(ExamSlot::of($course_whithin_range_time->pivot)))
                     foreach ($course_whithin_range_time->distributionRoom()->wherePivot('rotation_id',$rotation->id)->toBase()->get() as $room) {
                         array_push($disabled_rooms,$room->id);
                         array_push($courses_common_with_time,$course_whithin_range_time);
@@ -263,36 +247,8 @@ class Stock extends Controller
         return $members_in_course;
 
     }
-    public static function getUsersInSpecificRotation($rotation){
-        $members_in_rotation=[];
-        foreach ($rotation->coursesProgram()->toBase()->get() as $course)
-            $members_in_rotation[$course->id]=Stock::getUsersInSpecificRotationCourse($rotation,$course);
-
-        return $members_in_rotation;
-    }
 //////////////////update///////////////////
 //////////////////edit room in specific course///////////////////
-    public static function getDisabledUsersInSpesificCourse($rotation, $course, $date, $time, $duration){
-        $disabled_roomHeadArr=[];
-        $disabled_secertaryArr=[];
-        $disabled_observerArr=[];
-        // foreach (Course::with('rotationsProgram')->whereHas('rotationsProgram', function($query) use($date,$rotation){
-        //     $query->where('date',$date)->where('rotation_id',$rotation->id);})->where('id','!=',$course->id)->get() as $course_whithin_range_time) {
-        foreach ($rotation->coursesProgram()->where('id','!=',$course->id)->get() as $course_whithin_range_time){
-                if((count($rotation->coursesProgram()->wherePivot('date',$date)->wherePivot('time','>=',$time)->wherePivot('time','<=',gmdate('H:i:s',strtotime($time)+strtotime($duration)))->where('id',$course_whithin_range_time->id)->get()->toArray())
-                ||  count($rotation->coursesProgram()->wherePivot('date',$date)->wherePivot('time','<=',$time)->wherePivot('time','>=',gmdate('H:i:s',strtotime($time)-strtotime($duration)))->where('id',$course_whithin_range_time->id)->get()->toArray())))
-                    foreach ($course_whithin_range_time->users()->wherePivot('rotation_id',$rotation->id)->get() as $user) {
-                        if($user->pivot->roleIn=="Room-Head")
-                            array_push($disabled_roomHeadArr,$user->id);
-                        elseif($user->pivot->roleIn=="Secertary")
-                            array_push($disabled_secertaryArr,$user->id);
-                        elseif($user->pivot->roleIn=="Observer")
-                            array_push($disabled_observerArr,$user->id);
-                    }
-            }
-            return array(array_unique($disabled_roomHeadArr), array_unique($disabled_secertaryArr), array_unique($disabled_observerArr));
-    }
-
     public static function getUsersInJoiningRoomsForDisabledThemWithRotationCourse($rotation,$course){
 
         $all_disabled_users_in_joining_room=[];

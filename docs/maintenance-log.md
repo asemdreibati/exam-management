@@ -336,3 +336,25 @@ Found by installing the project from scratch on PHP 8.3 and MariaDB. Details in
 - Both forms share `Rotations/form_fields.blade.php` and `RotationRequest`.
 - **Users will notice** the edit button in the list of rotations, and that the
   start date may now be in the past.
+
+### 2026-12-22: every student gets a seat when the building has one
+
+- Seating moved from the controller to `app/Services/Seating` and is described in
+  [seating.md](seating.md). Its rules stay as they were, except:
+  - Students were left out although there were free seats. An exam of year 4 or 5
+    used half of each room even when that was not enough (90 students, 90 free
+    seats, 55 seated), and an early exam could spread over all rooms while the
+    next one at the same time got none. Rooms are now used fuller when students
+    would otherwise have no seat, and only then.
+  - Two overlapping exams could get the same room: the check missed a longer exam
+    that was still running, and refused rooms whose exam was already over. It now
+    compares the full periods of both exams. The pages for editing an exam's rooms
+    use the same rule.
+  - The old seats are replaced in one transaction, so a failure cannot leave a
+    half-seated rotation.
+- Removed helpers nothing called: `Stock::isAvailableRoom`,
+  `Stock::getDisabledUsersInSpesificCourse`, `Stock::getUsersInSpecificRotation`.
+- Checked on a local copy of the existing data: both rotations get exactly the
+  seats they already had, with 7 queries instead of 6,385 (5.1 s → 0.02 s). On 600
+  random programs, no room is double-booked and the students without a seat drop
+  from 98,698 to 81,359 (these programs are overcrowded on purpose).

@@ -182,20 +182,6 @@ class CourseRotationController extends Controller
         //calc number students in this course
         list($entered_students_number, $occupied_number_of_students_in_this_course)=Stock::getOccupiedNumberOfStudentsInThisCourse($rotation, $course);
 
-        //calc common courses
-        $common_courses=[];
-        $all_courses_in_this_rotation=$rotation->coursesProgram()->get();
-        foreach ($all_courses_in_this_rotation as $courseM) {
-        if((count($courseM->rotationsProgram()->wherePivot('date',$date)->wherePivot('time','>=',$time)->wherePivot('time','<=',gmdate('H:i:s',strtotime($time)+strtotime($duration)))->where('id',$courseM->id)->get()->toArray())
-        ||  count($courseM->rotationsProgram()->wherePivot('date',$date)->wherePivot('time','<=',$time)->wherePivot('time','>=',gmdate('H:i:s',strtotime($time)-strtotime($duration)))->where('id',$courseM->id)->get()->toArray()))){
-            $RoomscourseEager=$courseM->rooms;//use eager loading
-            foreach ($RoomscourseEager as $room) {
-                if($rotation->id == $room->pivot->rotation_id)
-                    array_push($common_courses,$courseM);
-            }
-        }
-        }
-            //dd($joining_rooms);
         return view('Rotations.ExamProgram.courses.edit', 
         compact('rotation','course','rooms_this_course','disabled_rooms','joining_rooms','courses_common_with_time',
         'common_rooms_ids','disabled_common_rooms_send','occupied_number_of_students_in_this_course',

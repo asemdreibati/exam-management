@@ -131,9 +131,9 @@ time:
 
 - Two courses count as "around the same time" when, on the same date, the
   other course **starts** within this course's duration before or after this
-  course's start. This window comes from the original
-  `Stock::getDisabledAndJoiningRoomsAndCommonCoursesWithTime` and is
-  narrower than the overlap groups above.
+  course's start. This window comes from the original code and is narrower than
+  the overlap groups above. Rooms are assigned with a different, complete rule
+  (`ExamSlot`, see [seating.md](seating.md)).
 - Courses are visited in the program's database order. For each room a
   course shares with such courses, the members already placed there for one
   of them are copied to the courses that have nobody in that room yet. Once

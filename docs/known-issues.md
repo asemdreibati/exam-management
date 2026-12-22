@@ -10,8 +10,8 @@ Two kinds of issue are listed here:
 ## Open defects
 
 Found on 2026-12-22 by installing the system from scratch on MariaDB and using
-it in a browser, then confirmed by a second, independent run. None is fixed yet.
-"Existing data" says whether the one real rotation available (67 exams in 21
+it in a browser, then confirmed by a second, independent run. Fixed ones are
+struck through. "Existing data" says whether the one real rotation available (67 exams in 21
 days) is affected.
 
 ### Blocks normal work
@@ -32,17 +32,13 @@ days) is affected.
 
 ### Wrong results reported as success
 
-6. **Students can be left without a seat.** `distributeStudents` never checks
-   that everyone was seated and always reports success. It happens when the rooms
-   free at that time are too small, and also in an empty building: exams of
-   study years 4 and 5 use half of each room even when that is not enough (90
-   students, 90 free seats, 55 seated). Only the exam's own edit page shows it.
-   *Existing data:* all 18,896 exam places have a seat, because the rooms hold 1,043
-   and the busiest sitting needs 854.
-7. **Two overlapping exams can be seated in the same rooms.** The check looks
-   back only as far as the current exam's own duration, so it misses a longer
-   exam that is still running (three hours from 09:00, one hour from 11:00).
-   *Existing data:* not affected; its exams last 1:00 or 1:30.
+6. **Students can be left without a seat** when the rooms free at that time are
+   too small, and the distribution still reports success. Only the exam's own
+   edit page shows it. (Leaving students out although the building has seats for
+   them: fixed 2026-12-22, see [seating.md](seating.md).)
+   *Existing data:* all 18,896 exam places have a seat.
+7. ~~**Two overlapping exams can be seated in the same rooms.**~~ Fixed
+   2026-12-22: one rule for "at the same time", using the duration of both exams.
 8. **Replacing a member is not checked.** The room page accepts someone who is
    on duty elsewhere at that time, who objected to the exam, who teaches it, or
    whose account is deactivated.
@@ -117,7 +113,7 @@ explicit, testable objective.
   assigned twice within a group.
 - **Saving** copies staff between courses that share a room when the other
   course **starts** within *this* course's duration before or after its
-  start (from `Stock::getDisabledAndJoiningRoomsAndCommonCoursesWithTime`).
+  start (as `Stock` used to do for rooms).
   This window ignores the other course's duration and is not symmetric.
 
 So two courses can be "at the same time" for one step and not for the
@@ -176,12 +172,11 @@ engine.
   Renaming it needs a data migration.
 - **Views run queries inline** (for example `Rotations/ExamProgram/show.blade.php`
   and the `Stock` helpers it calls), so some pages issue many queries.
-- **`Stock` time arithmetic** adds two `strtotime()` timestamps. That only
-  works while `config/app.php` uses the `UTC` timezone.
+- **Times only work in UTC.** `DistributionWriter` adds two `strtotime()`
+  timestamps and the pages print times with `gmdate(strtotime())`. Both are right
+  only while `config/app.php` uses the `UTC` timezone.
 - **Destructive actions are GET links.** `rotations.initExamProgram`,
   `initRoomsInAllCourses` and `initUsersObservationsInAllCourses` delete a
   rotation's program, rooms or observations on a plain GET request, so they
   have no CSRF protection and a crafted link opened by an admin would wipe
   data. They should become POST/DELETE forms.
-- **Student distribution** (`RotationsController::distributeStudents`) has no
-  tests. Its defects are items 6, 7 and 9 of the [open defects](#open-defects).

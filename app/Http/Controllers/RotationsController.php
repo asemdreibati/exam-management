@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 use App\Models\Rotation;
-use App\Models\Room;
 use App\Models\User;
 use App\Http\Requests\RotationRequest;
 use Illuminate\Http\Request;
@@ -11,6 +10,7 @@ use App\Http\Controllers\MaxMinRoomsCapacity\Stock;
 use App\Services\Distribution\MemberRole;
 use App\Services\Distribution\DistributionWriter;
 use App\Services\Distribution\MembersDistributor;
+use App\Services\Seating\StudentSeating;
 
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\ObservationsExport;
@@ -19,60 +19,14 @@ use App\Imports\UsersImport;
 class RotationsController extends Controller
 {
 
-//distribute students into rooms
-    public function isAvailableRoom($rotation, $course, $room){
-        $curr_date=$course->rotationsProgram()->where('rotation_id',$rotation->id)->first()->pivot->date;
-        $curr_time=$course->rotationsProgram()->where('rotation_id',$rotation->id)->first()->pivot->time;
-        $curr_duration=$course->rotationsProgram()->where('rotation_id',$rotation->id)->first()->pivot->duration;
+    public function distributeStudents(Rotation $rotation, StudentSeating $seating)
+    {
+        $seating->seat($rotation);
 
-
-        // $all_courses_distributed=Course::with('distributionRoom')->whereHas('distributionRoom', function($query) use($room,$rotation){
-        //     $query->where('room_id',$room->id)->where('rotation_id',$rotation->id);})->get();
-        $all_courses_distributed_to_this_room_in_this_rotation_ids=$rotation->distributionCourse()->wherePivot('room_id',$room->id)->pluck('id');//dump($all_courses_distributed_to_this_room_in_this_rotation_ids);
-        // foreach ($all_courses_distributed_to_this_room_in_this_rotation_ids as $courseM)
-                if((count($rotation->coursesProgram()->whereIn('id',$all_courses_distributed_to_this_room_in_this_rotation_ids)->wherePivot('date',$curr_date)->wherePivot('time','>=',$curr_time)->wherePivot('time','<=',gmdate('H:i:s',strtotime($curr_time)+strtotime($curr_duration)))->get())
-                ||  count($rotation->coursesProgram()->whereIn('id',$all_courses_distributed_to_this_room_in_this_rotation_ids)->wherePivot('date',$curr_date)->wherePivot('time','<=',$curr_time)->wherePivot('time','>=',gmdate('H:i:s',strtotime($curr_time)-strtotime($curr_duration)))->get())))
-                        return false;
-
-                return true;
-    }
-
-    public function distribute($rotation,$course,$roomBase,$temporory_counter,$temp){
-            if($temporory_counter >= $temp){
-                $temporory_counter-=$temp;
-                $course->distributionRoom()->attach($roomBase->id,['rotation_id'=>$rotation->id,'course_id'=>$course->id,'num_student_in_room'=> $temp]);
-            }else{
-                $course->distributionRoom()->attach($roomBase->id,['rotation_id'=>$rotation->id,'course_id'=>$course->id,'num_student_in_room'=> $temporory_counter]);
-                $temporory_counter=0;
-            }
-        return $temporory_counter;
-    }
-
-    public function distributeStudents(Rotation $rotation){
-        ini_set('max_execution_time', 360); //6 minutes
-        //dd($rotation->coursesProgram->pluck('id'));
-        foreach ($rotation->coursesProgram as $course) {
-            $course->distributionRoom()->wherePivot('rotation_id',$rotation->id)->detach();//clear the previous distribution
-            $curr_students_number=$course->rotationsProgram()->wherePivot('rotation_id',$rotation->id)->first()->pivot->students_number;
-            $temporory_counter=$curr_students_number;
-            $rotation = Rotation::find($rotation->id);//high level we reget it because we modified it in the function isAvailableRoom line 23 24
-            foreach (Room::all() as $roomBase)
-                if($this->isAvailableRoom($rotation, $course, $roomBase) && $roomBase->is_active){
-                    if($curr_students_number <= Stock::getMinDistribution())//it is garantee that the curr_students_number is less than $this->getMaxDistribution() that is done in the method in controller CourseRotation_ExamProgram/store_course_to_the_program
-                        if(in_array($course->studing_year, [4,5]))
-                            $temporory_counter=$this->distribute($rotation,$course,$roomBase,$temporory_counter,(int)((($roomBase->capacity+$roomBase->extra_capacity)/2)+1));//problem without (int) add one student !!!!!
-                        else
-                            $temporory_counter=$this->distribute($rotation,$course,$roomBase,$temporory_counter,$roomBase->capacity);
-                    else
-                        $temporory_counter=$this->distribute($rotation,$course,$roomBase,$temporory_counter,$roomBase->capacity+$roomBase->extra_capacity);
-                        //dd($temporory_counter);
-                    if(!$temporory_counter) break;
-                }
-        }
         return redirect("/rotations/$rotation->id/show")
-        ->withSuccess(__('You have successfully distribute all students to the sutable rooms'));
+            ->withSuccess(__('You have successfully distribute all students to the sutable rooms'));
     }
-//distribute students into rooms
+
 //distributeMembersOfFaculty
 public function current_user_observations($user){
     return $user->id;
