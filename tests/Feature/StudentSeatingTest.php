@@ -136,9 +136,21 @@ class StudentSeatingTest extends TestCase
 
         $this->assertSame(['Algebra' => ['R1' => 40], 'Biology' => ['R1' => 30], 'History' => ['R1' => 40]], collect($this->seat())->sortKeys()->all());
 
-        $this->get("/rotations/{$this->rotation->id}/show")->assertOk()
+        $page = "/rotations/{$this->rotation->id}/show";
+        $this->get($page)->assertOk()
             ->assertSee('History (12)، Physics (25).')
             ->assertDontSee('successfully');
+
+        // The message is gone on the next visit; the program itself still says it, to admins.
+        $this->get($page)->assertDontSee('History (12)')->assertSeeInOrder(['طلاب بلا مقعد: 12', 'طلاب بلا مقعد: 25']);
+        $this->actingAs(User::factory()->create(['faculty_id' => $this->facultyId]))->get($page)->assertOk()->assertDontSee('طلاب بلا مقعد');
+    }
+
+    public function test_seats_are_not_reported_missing_before_students_are_seated(): void
+    {
+        $this->exam('Algebra', students: 40);
+
+        $this->get("/rotations/{$this->rotation->id}/show")->assertOk()->assertSee('Algebra')->assertDontSee('طلاب بلا مقعد');
     }
 
     public function test_success_is_reported_when_everyone_has_a_seat(): void

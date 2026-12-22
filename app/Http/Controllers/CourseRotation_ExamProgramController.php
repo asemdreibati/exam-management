@@ -5,6 +5,7 @@ use Illuminate\Http\Request;
 use App\Http\Requests\ProgramExamRequest;
 use App\Models\Rotation;
 use App\Models\Course;
+use App\Services\Seating\StudentSeating;
 class CourseRotation_ExamProgramController extends Controller
 {
     /**
@@ -41,12 +42,15 @@ class CourseRotation_ExamProgramController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function show(Rotation $rotation)//Done
+    public function show(Rotation $rotation, StudentSeating $seating)//Done
     {
+        $courses_with_rooms = $rotation->distributionCourse()->distinct()->pluck('courses.id')->all();
+
         return view('Rotations.ExamProgram.show', [
             'rotation' => $rotation,
             'exams_by_day' => $rotation->examsByDay(),
-            'courses_with_rooms' => $rotation->distributionCourse()->distinct()->pluck('courses.id')->all(),
+            'courses_with_rooms' => $courses_with_rooms,
+            'students_without_seat' => $courses_with_rooms ? $seating->shortages($rotation)->pluck('missing', 'id') : [],
             'has_staff' => $rotation->hasStaff(),
             'expire_rotation_date' => $rotation->isOver(),
         ]);

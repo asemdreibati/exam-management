@@ -431,3 +431,10 @@ Found by installing the project from scratch on PHP 8.3 and MariaDB. Details in
 - The edit and reset buttons disappeared on the morning of the last exam day, so
   an observer who fell ill that day could not be replaced. A rotation now counts
   as over from the day after its end date.
+
+### 2026-12-22: missing seats stay visible in the exam program
+
+- The warning after seating disappears with the next click, and later nothing
+  showed that some students have no seat. The program page now shows admins
+  "طلاب بلا مقعد" with the number next to each such exam, until there are enough
+  seats. It also covers rooms changed by hand afterwards.

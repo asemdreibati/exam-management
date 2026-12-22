@@ -15,5 +15,8 @@
             @endif
         @endif
         <span class="badge bg-secondary m-0">{{ gmdate('H:i A', strtotime($course->pivot->time)) }}</span>
+        @if(Auth::user()->isAdmin() && isset($students_without_seat[$course->id]))
+            <div><span class="badge bg-warning text-dark mt-1" dir="rtl">طلاب بلا مقعد: {{ $students_without_seat[$course->id] }}</span></div>
+        @endif
     </div>
 </div>

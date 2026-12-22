@@ -39,8 +39,10 @@ is refused once staff are assigned to the rooms, because removing a room removes
 its staff; so is resetting the rooms. Reset the staff first.
 
 When an exam still has more students than seats, the rest is seated anyway and a
-warning names each such exam with the number of students left out. The admin then
-activates more rooms or moves an exam, resets the rooms and seats again.
+warning names each such exam with the number of students left out. The program
+page keeps showing that number next to the exam ("طلاب بلا مقعد"), to admins only,
+as long as seats are missing. The admin then activates more rooms or moves an
+exam, resets the rooms and seats again.
 
 ## Tests
 
