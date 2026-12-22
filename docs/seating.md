@@ -34,7 +34,9 @@ How the students of each exam are given rooms, when an admin presses
    again with fuller rooms, and the plan that leaves the fewest students without
    a seat is kept. Exams at other times are not affected.
 
-Seating again replaces all earlier seats of the rotation, in one transaction.
+Seating again replaces all earlier seats of the rotation, in one transaction. It
+is refused once staff are assigned to the rooms, because removing a room removes
+its staff; so is resetting the rooms. Reset the staff first.
 
 When an exam still has more students than seats, the rest is seated anyway and a
 warning names each such exam with the number of students left out. The admin then

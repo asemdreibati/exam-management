@@ -8,6 +8,10 @@ use Illuminate\Database\Eloquent\Model;
 class Rotation extends Model
 {
     use HasFactory;
+
+    /** Shown instead of removing rooms that already have staff, which would delete the staff with them. */
+    public const RESET_STAFF_FIRST = 'تم توزيع المراقبات على قاعات هذه الدورة، وتغيير القاعات يحذفها. اضغط «تهيئة المراقبات» أولاً إذا أردت ذلك.';
+
     protected $fillable = [
         'name',
         'year',
@@ -43,6 +47,10 @@ class Rotation extends Model
     //assign_users_in_rooms3
     public function users(){//many to many between Rotation & User
         return $this->belongsToMany('App\Models\User','course_room_rotation_user')->withPivot('rotation_id','course_id','room_id','user_id','roleIn');
+    }
+    public function hasStaff(): bool
+    {
+        return $this->users()->exists();
     }
     public function courses(){//many to many between Rotation & Course
         return $this->belongsToMany('App\Models\Course','course_room_rotation_user')->withPivot('rotation_id','course_id','room_id','user_id','roleIn');

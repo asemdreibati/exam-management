@@ -164,6 +164,23 @@ class StudentSeatingTest extends TestCase
         $this->assertSame(['Physics' => ['R1' => 30]], $this->seats($other));
     }
 
+    public function test_rooms_with_staff_are_not_replaced_or_reset(): void
+    {
+        $this->rooms(['R1' => [30, null]]);
+        $this->exam('Algebra', students: 30);
+        $seats = $this->seat();
+        DB::table('course_room_rotation_user')->insert(
+            ['user_id' => auth()->id(), 'roleIn' => 'Observer'] + (array) DB::table('course_room_rotation')->first(['rotation_id', 'course_id', 'room_id'])
+        );
+        $page = "/rotations/{$this->rotation->id}";
+
+        $this->from("$page/show")->post("$page/distributeStudents")->assertRedirect("$page/show")->assertSessionHas('warning');
+        $this->from("$page/show")->get("$page/initRoomsInAllCourses")->assertRedirect("$page/show")->assertSessionHas('warning');
+
+        $this->assertSame($seats, $this->seats($this->rotation));
+        $this->assertSame(1, DB::table('course_room_rotation_user')->count());
+    }
+
     public function test_random_programs_never_overfill_or_double_book_a_room(): void
     {
         mt_srand(1);

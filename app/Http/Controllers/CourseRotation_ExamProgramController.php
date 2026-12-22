@@ -134,6 +134,10 @@ class CourseRotation_ExamProgramController extends Controller
     }
     public function initRoomsInAllCourses(Rotation $rotation)
     {
+        if ($rotation->hasStaff()) {
+            return redirect()->back()->withWarning(Rotation::RESET_STAFF_FIRST);
+        }
+
         $rotation->distributionCourse()->detach();
         return redirect()->route("rotations.program.show",$rotation->id)
             ->withSuccess(__('تمت تهيئة القاعات بنجاح'));

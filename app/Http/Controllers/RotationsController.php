@@ -21,6 +21,10 @@ class RotationsController extends Controller
 
     public function distributeStudents(Rotation $rotation, StudentSeating $seating)
     {
+        if ($rotation->hasStaff()) {
+            return redirect()->back()->withWarning(Rotation::RESET_STAFF_FIRST);
+        }
+
         $seating->seat($rotation);
 
         $page = redirect("/rotations/$rotation->id/show");
@@ -39,7 +43,7 @@ public function current_user_observations($user){
     return $user->id;
 }
 public function distributeMembersOfFaculty(Rotation $rotation, MembersDistributor $distributor, DistributionWriter $writer){
-    if ($rotation->users()->exists()) {
+    if ($rotation->hasStaff()) {
         return redirect()->back()->withWarning(__('تم توزيع المراقبات في هذه الدورة مسبقاً، قم بتهيئة المراقبات أولاً ثم أعد التوزيع'));
     }
 

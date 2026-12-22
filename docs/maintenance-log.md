@@ -364,3 +364,10 @@ Found by installing the project from scratch on PHP 8.3 and MariaDB. Details in
 - The distribution of students always reported success, even with students left
   without a seat. It now warns, naming each exam and how many are left out, and
   says what to do.
+
+### 2026-12-22: rooms with staff are not removed by accident
+
+- Seating the students again, or resetting the rooms, deleted every staff
+  assignment with them. Both buttons are hidden once staff are assigned, but a
+  page left open in another tab still sent the request. The server now refuses
+  and asks to reset the staff first.

@@ -40,9 +40,8 @@ days) is affected.
 8. **Replacing a member is not checked.** The room page accepts someone who is
    on duty elsewhere at that time, who objected to the exam, who teaches it, or
    whose account is deactivated.
-9. **The distribution of students can wipe the staff.** It detaches all rooms
-   first, which deletes the staff assigned to them. The button disappears after
-   the distribution, but a page left open in another tab still works.
+9. ~~**The distribution of students can wipe the staff.**~~ Fixed 2026-12-22: it
+   is refused, like resetting the rooms, while staff are assigned.
 10. **The course page shows the date of another rotation** once a course belongs
     to more than one (`courses/show.blade.php` reads `rotationsProgram[0]`).
 11. **The exam program table puts courses under the wrong study year** when year
