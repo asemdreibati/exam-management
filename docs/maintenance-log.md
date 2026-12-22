@@ -537,3 +537,13 @@ Found by installing the project from scratch on PHP 8.3 and MariaDB. Details in
   these two roles now. On MariaDB they return the same members in the same order as
   before, on the existing data and on 40 random rotations.
 - The users page works these lists out once instead of once per member.
+
+### 2026-12-22: password hashes no longer reach the browser
+
+- The page of a room in the exam program carried the complete users table in its
+  source, for its member search: password hashes, "remember me" tokens and email
+  addresses. Only admins can open that page, but a saved copy or the cache of a
+  shared computer was enough to get them. It holds names and ids now.
+- A test opens every page and fails if one contains a password hash or a token.
+- **Operators:** the passwords have to be changed anyway because of the published
+  dumps (see "Actions needed outside the code"); do it after this update.

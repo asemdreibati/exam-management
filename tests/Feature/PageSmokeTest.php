@@ -85,7 +85,10 @@ class PageSmokeTest extends TestCase
     {
         $this->actingAs($this->admin)
             ->get(route($route, $this->resolve($parameters)))
-            ->assertOk();
+            ->assertOk()
+            // No page may carry a password hash or a "remember me" token in its source.
+            ->assertDontSee('$2y$', false)
+            ->assertDontSee('remember_token', false);
     }
 
     public function test_delete_buttons_post_to_the_delete_routes(): void

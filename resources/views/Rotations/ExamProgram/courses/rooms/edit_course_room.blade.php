@@ -188,7 +188,7 @@ $remaining_places_in_this_course=$entered_students_number-($occupied_number_of_s
                                 <input class="form-control"
                                 type="text"
                                 id="search_user_name"
-                                onkeyup="searchForUserName(JSON.stringify({{ App\Models\User::toBase()->get() }}))" placeholder="Serarch Users">
+                                onkeyup="searchForUserName(JSON.stringify({{ App\Models\User::toBase()->get(['id', 'username']) }}))" placeholder="Serarch Users">
                             </div>
                         @endif
                     </div>
