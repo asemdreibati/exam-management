@@ -696,3 +696,16 @@ a course that is missing here puts a doctor into the exam of their own course.
   that were never tested on their success path. The entries above come from
   testing them; resetting rooms, deleting an exam or a rotation, and setting the
   number of observations needed no change.
+
+### 2026-12-22: nobody is put in two rooms at once by hand
+
+- The page of a room already disabled members who are in another room at that time,
+  but a page that was opened earlier could still save one. The server checks it now
+  and names the members.
+- In a program without breaks between the exams, a member can be assigned to one
+  exam and to the next one that starts when it ends. The page showed such a member
+  as ticked but disabled, and saving removed them from the room. They can be kept
+  or chosen now. Existing data: no such case, the sittings have breaks.
+- New section [Changes by hand](distribution.md#changes-by-hand) with the rules for
+  these pages. Still open in known issue 8: objections, own courses and inactive
+  members.

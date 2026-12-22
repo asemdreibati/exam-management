@@ -95,19 +95,29 @@ class RoomAssignmentTest extends TestCase
 
     public function test_the_page_lists_everybody_who_is_in_the_room(): void
     {
-        $boxes = fn () => preg_match_all('/<input[^>]*name="observers\[(\d+)\]"/', $this->get($this->page('A', 'R1'))->assertOk()->getContent(), $found) ? $found[1] : [];
-        $this->assertEqualsCanonicalizing(array_values($this->members), $boxes());
+        $names = array_map(fn (string $name) => "observers $name", array_keys($this->members));
+        $this->assertSame($names, array_values(preg_grep('/^observers/', $this->boxes('A', 'R1'))));
 
-        // The observer becomes the head of the exam division, who is not on the list otherwise, as the admin above.
-        User::find($this->members['observer'])->update(['temporary_role' => 'رئيس شعبة الامتحانات']);
-        $this->assertEqualsCanonicalizing(array_values($this->members), $boxes());
-        User::find($this->members['elsewhere'])->update(['temporary_role' => 'رئيس شعبة الامتحانات']);
-        $this->assertEqualsCanonicalizing(array_values(array_diff_key($this->members, ['elsewhere' => 1])), $boxes());
+        // Two members become heads of the exam division, who is not on the list otherwise. One of them is in this room.
+        User::whereKey([$this->members['observer'], $this->members['elsewhere']])->update(['temporary_role' => 'رئيس شعبة الامتحانات']);
+        $this->assertContains('observers observer', $this->boxes('A', 'R1', 'checked'));
+        $this->assertNotContains('observers elsewhere', $this->boxes('A', 'R1'));
 
         // The first user of an installation can be a member like any other.
-        User::firstOrFail()->update(['temporary_role' => null]);
+        $first = User::firstOrFail();
+        $first->update(['temporary_role' => null]);
         $this->actingAs(User::factory()->admin()->create(['faculty_id' => $this->facultyId]));
-        $this->assertContains((string) User::min('id'), $boxes());
+        $this->assertContains("observers $first->username", $this->boxes('A', 'R1'));
+    }
+
+    public function test_members_who_are_in_another_room_at_that_time_cannot_be_chosen(): void
+    {
+        // E starts the minute B ends. The distribution lets a member go from one to the other.
+        $this->courses['E'] = DB::table('courses')->insertGetId(['course_name' => 'E', 'studing_year' => 1, 'semester' => 1, 'faculty_id' => $this->facultyId]);
+        $this->exam('E', '11:30', 'R2', ['observer', 'new observer']);
+
+        $this->assertSame(['roomheads elsewhere', 'secertaries elsewhere', 'observers elsewhere'], $this->boxes('B', 'R1', 'disabled'));
+        $this->save('B', 'R1', 20, ['head'], ['secretary'], ['observer', 'new observer'])->assertSessionHas('success');
     }
 
     public static function wrongInput(): array
@@ -118,6 +128,7 @@ class RoomAssignmentTest extends TestCase
             'more students than the other exam leaves places for' => [31, ['new head'], [], 'num_student_in_room'],
             'one member in two roles' => [20, ['new head'], ['new head'], 'staff'],
             'a member that does not exist' => [20, ['deleted'], [], 'staff'],
+            'a member who is in another room at that time' => [20, ['new head'], ['elsewhere'], 'staff'],
         ];
     }
 
@@ -169,8 +180,7 @@ class RoomAssignmentTest extends TestCase
             ['2026 C R1' => '0 students, RoomHead head, Secertary secretary, Observer observer'],
             array_diff_assoc($this->assignments(), $before),
         );
-        $html = $this->get($this->page('C', 'R1'))->assertOk()->getContent();
-        $this->assertSame(3, preg_match_all('/<input[^>]*name="(roomheads|secertaries|observers)\[[^>]*checked/', $html));
+        $this->assertSame(['roomheads head', 'secertaries secretary', 'observers observer'], $this->boxes('C', 'R1', 'checked'));
     }
 
     public function test_an_exam_keeps_at_least_one_room(): void
@@ -207,6 +217,21 @@ class RoomAssignmentTest extends TestCase
     private function page(string $course, string $room): string
     {
         return "/rotations/{$this->rotation->id}/course/{$this->courses[$course]}/room/{$this->rooms[$room]}";
+    }
+
+    /**
+     * @return string[] the boxes on the page, or only those that are "checked" or "disabled", as "field member"
+     */
+    private function boxes(string $course, string $room, string $state = ''): array
+    {
+        $html = $this->get($this->page($course, $room))->assertOk()->getContent();
+        preg_match_all('/<input[^>]*name="(roomheads|secertaries|observers)\[(\d+)\]"[^>]*>/', $html, $boxes, PREG_SET_ORDER);
+        $names = User::pluck('username', 'id');
+
+        return array_values(array_map(
+            fn (array $box) => "$box[1] {$names[$box[2]]}",
+            array_filter($boxes, fn (array $box) => $state === '' || preg_match("/\s$state\b/", $box[0])),
+        ));
     }
 
     /**

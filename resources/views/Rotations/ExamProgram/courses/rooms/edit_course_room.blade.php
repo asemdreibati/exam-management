@@ -11,17 +11,6 @@ foreach ($courses_common_with_time as $course_belongs) {
 }}
 //dump($accual_common_rooms_for_specific_course,$courses_common_with_time);
 
-//collect all users in all rooms except this room
-$users_in_course_not_in_this_room=[];
-foreach (App\Http\Controllers\MaxMinRoomsCapacity\Stock::getUsersInSpecificRotationCourse($rotation,$course) as $room_number => $users_ids) {
-    if($room_number != $specific_room->id)
-    for ($i=0; $i <3 ; $i++) {
-    if(count($users_ids[$i])>0)
-        foreach ($users_ids[$i] as $user_id) {
-            array_push($users_in_course_not_in_this_room,$user_id);
-        }
-    }
-}
 //dump($occupied_number_of_students_in_this_course_in_this_room+$occupied_number_of_students_in_this_room_in_all_common_courses);
 $total_capacity=$specific_room->capacity+$specific_room->extra_capacity;
 $occupied_places_in_this_room_from_all_courses=$occupied_number_of_students_in_this_course_in_this_room+$occupied_number_of_students_in_this_room_in_all_common_courses;
@@ -218,75 +207,15 @@ $remaining_places_in_this_course=$entered_students_number-($occupied_number_of_s
                                     padding: 20px 20px 20px 0px;margin:5px;height: 100px;
                                     {{--border:{{(count($dates_distinct)==$user->number_of_observation)?'1px solid #dc35467c':''}}--}}
                                     ">
-                                        <h5 style="float:right;">Room-Head</h5>
+                                        @foreach(['roomheads' => ['RoomHead', 'Room-Head'], 'secertaries' => ['Secertary', 'Secertary'], 'observers' => ['Observer', 'Observer']] as $field => [$role, $label])
+                                            <h5 style="float:right;">{{ $label }}</h5>
                                             <input type="checkbox" style="float:right;"
-                                            name="roomheads[{{ $user->id }}]"
+                                            name="{{ $field }}[{{ $user->id }}]"
                                             value="{{ $user->id }}"
-                                            class="roomheads toggler-wrapper style-4"
-                                            @if(!in_array($specific_room->id, $joining_rooms))
-                                            {{ in_array($user->id, $room_heads_in_this_rotation_course_room)
-                                            ? 'checked'
-                                            : '' }}
-                                            {{ in_array($user->id, $users_in_course_not_in_this_room) || in_array($user->id, $all_disabled_users_in_joining_room)
-                                            ? 'disabled'
-                                            : '' }}
-                                            @elseif(in_array($specific_room->id, $joining_rooms))
-                                            {{ in_array($user->id, $room_heads_in_current_joining_in_this_rotation_course_room)
-                                                ? 'checked'
-                                                : '' }}
-                                            {{ in_array($user->id, $users_in_course_not_in_this_room) || in_array($user->id, $pure_disabled_users_for_joining_room)
-                                                ? 'disabled'
-                                                : '' }}
-                                            @endif
-                                                >
-
-
-                                                <h5 style="float:right;">Secertary</h5>
-                                                <input type="checkbox" style="float:right;"
-                                                name="secertaries[{{ $user->id }}]"
-                                                value="{{ $user->id }}"
-                                                class='secertaries toggler-wrapper style-4'
-                                                @if(!in_array($specific_room->id, $joining_rooms))
-                                                {{ in_array($user->id, $secertaries_in_this_rotation_course_room)
-                                                    ? 'checked'
-                                                    : '' }}
-                                                {{ in_array($user->id, $users_in_course_not_in_this_room) || in_array($user->id, $all_disabled_users_in_joining_room)
-                                                    ? 'disabled'
-                                                    : '' }}
-                                                @elseif(in_array($specific_room->id, $joining_rooms))
-                                                {{ in_array($user->id, $secertaries_in_current_joining_in_this_rotation_course_room)
-                                                    ? 'checked'
-                                                    : '' }}
-                                                {{ in_array($user->id, $users_in_course_not_in_this_room) || in_array($user->id, $pure_disabled_users_for_joining_room)
-                                                    ? 'disabled'
-                                                    : '' }}
-                                                @else
-
-                                                @endif
-                                                    >
-                                                    <h5 style="float:right;">Observer</h5>
-                                                    <input type="checkbox" style="float:right;"
-                                                    name="observers[{{ $user->id }}]"
-                                                    value="{{ $user->id }}"
-                                                    class='observers toggler-wrapper style-4'
-                                                    @if(!in_array($specific_room->id, $joining_rooms))
-                                                    {{ in_array($user->id, $observers_in_this_rotation_course_room)
-                                                        ? 'checked'
-                                                        : '' }}
-                                                    {{ in_array($user->id, $users_in_course_not_in_this_room) || in_array($user->id, $all_disabled_users_in_joining_room)
-                                                        ? 'disabled'
-                                                        : '' }}
-                                                    @elseif(in_array($specific_room->id, $joining_rooms))
-                                                    {{ in_array($user->id, $observers_in_current_joining_in_this_rotation_course_room)
-                                                        ? 'checked'
-                                                        : '' }}
-                                                    {{ in_array($user->id, $users_in_course_not_in_this_room) || in_array($user->id, $pure_disabled_users_for_joining_room)
-                                                        ? 'disabled'
-                                                        : '' }}
-                                                    @else
-
-                                                    @endif
-                                                        >
+                                            class="{{ $field }} toggler-wrapper style-4"
+                                            @checked(in_array($user->id, $staff[$role] ?? []))
+                                            @disabled($busy->has($user->id) && ! in_array($user->id, $staff_ids))>
+                                        @endforeach
                                                         <br>
                                                         <h5 style="float:right;align-items:start"><b>{{ $user->username }}</b></h5>
                                                         <h4 style="position: absolute;top:-10px;display:inline-flex"><a href="{{ route('users.observations', $user->id) }}" class="badge bg-

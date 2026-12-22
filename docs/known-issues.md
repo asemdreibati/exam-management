@@ -36,9 +36,10 @@ days) is affected.
    number of students left out. See [seating.md](seating.md).
 7. ~~**Two overlapping exams can be seated in the same rooms.**~~ Fixed
    2026-12-22: one rule for "at the same time", using the duration of both exams.
-8. **Replacing a member is not checked.** The room page accepts someone who is
-   on duty elsewhere at that time, who objected to the exam, who teaches it, or
-   who is switched off for invigilation (`is_active`).
+8. **Replacing a member is checked only in part.** The room page accepts someone
+   who objected to the exam, who teaches it, or who is switched off for
+   invigilation (`is_active`). Since 2026-12-22 it refuses a member who is in
+   another room at that time or has two roles in the room.
 9. ~~**The distribution of students can wipe the staff.**~~ Fixed 2026-12-22: it
    is refused, like resetting the rooms, while staff are assigned.
 10. ~~**The course page shows the date of another rotation.**~~ Fixed 2026-12-22.

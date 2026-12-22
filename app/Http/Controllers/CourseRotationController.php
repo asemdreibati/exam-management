@@ -13,7 +13,7 @@ use App\Http\Controllers\MaxMinRoomsCapacity\Stock;
 
 class CourseRotationController extends Controller
 {
-    public function get_room_for_course(Rotation $rotation, Course $course, Room $specific_room){
+    public function get_room_for_course(Rotation $rotation, Course $course, Room $specific_room, RoomAssignment $assignment){
 
         //calculate rooms_this_course_rotation
         $rooms_this_course=Stock::getRoomsForSpecificCourse($rotation, $course);
@@ -33,33 +33,21 @@ class CourseRotationController extends Controller
         list($accual_common_rooms_for_specific_course,$common_rooms_ids)=Stock::getAccualCommonRoomsForSpecificRotationCourse($rotation, $course);
         //dd("ali",$accual_common_rooms_for_specific_course,$common_rooms_ids);
 
-        list($room_heads_in_this_rotation_course_room, $secertaries_in_this_rotation_course_room, $observers_in_this_rotation_course_room)=Stock::getUsersInSpecificRotationCourseRoom($rotation,$course,$specific_room->id);
-
         $occupied_number_of_students_in_this_course_in_this_room=Stock::getOccupiedNumberOfStudentsInThisCourseInSpecificRoom($rotation, $course, $specific_room->id);
 
-        $all_disabled_users_in_joining_room=Stock::getUsersInJoiningRoomsForDisabledThemWithRotationCourse($rotation,$course);
-
-        list($room_heads_in_current_joining_in_this_rotation_course_room, $secertaries_in_current_joining_in_this_rotation_course_room, $observers_in_current_joining_in_this_rotation_course_room) = Stock::getUsersInSpecificJoiningRoomForRotationCourseRoom($rotation,$course,$specific_room);
-        $pure_disabled_users_for_joining_room=array_diff(array_unique($all_disabled_users_in_joining_room),array_merge($room_heads_in_current_joining_in_this_rotation_course_room, $secertaries_in_current_joining_in_this_rotation_course_room, $observers_in_current_joining_in_this_rotation_course_room));
+        $staff = $assignment->staffIn($rotation, $course, $specific_room);
+        $staff_ids = array_merge(...array_values($staff));
+        $busy = $assignment->busyElsewhere($rotation, $course, $specific_room);
 
         // The head of the exam division does not invigilate. Whoever is in the room is listed in any case, or saving would remove them.
         $members = User::whereNull('temporary_role')->orWhere('temporary_role', '<>', 'رئيس شعبة الامتحانات')
-            ->orWhereIn('id', array_merge(
-                $room_heads_in_this_rotation_course_room, $secertaries_in_this_rotation_course_room, $observers_in_this_rotation_course_room,
-                $room_heads_in_current_joining_in_this_rotation_course_room, $secertaries_in_current_joining_in_this_rotation_course_room, $observers_in_current_joining_in_this_rotation_course_room,
-            ))
-            ->orderBy('id')->get();
+            ->orWhereIn('id', $staff_ids)->orderBy('id')->get();
 
         return view('Rotations.ExamProgram.courses.rooms.edit_course_room',
-            compact('rotation','course','specific_room','date','time','duration','members',
-            'courses_common_with_time','common_rooms_ids',
-            'accual_common_rooms_for_specific_course','entered_students_number', 
-            'occupied_number_of_students_in_this_course',
-            'occupied_number_of_students_in_this_course_in_this_room','joining_rooms','all_disabled_users_in_joining_room',
-            'room_heads_in_this_rotation_course_room', 'secertaries_in_this_rotation_course_room',
-            'observers_in_this_rotation_course_room','room_heads_in_current_joining_in_this_rotation_course_room',
-            'secertaries_in_current_joining_in_this_rotation_course_room','observers_in_current_joining_in_this_rotation_course_room',
-            'pure_disabled_users_for_joining_room'));
+            compact('rotation','course','specific_room','date','time',
+            'courses_common_with_time','accual_common_rooms_for_specific_course','entered_students_number',
+            'occupied_number_of_students_in_this_course','occupied_number_of_students_in_this_course_in_this_room',
+            'joining_rooms','members','staff','staff_ids','busy'));
     }
 
     public function customize_room_for_course(RoomAssignmentRequest $request, Rotation $rotation, Course $course, Room $specific_room, RoomAssignment $assignment)
@@ -117,7 +105,7 @@ class CourseRotationController extends Controller
     }
     public function update(Request $request, Rotation $rotation, Course $course, RoomAssignment $assignment)
     {
-        $chosen = Room::whereKey(array_values((array) $request->rooms))->pluck('id');
+        $chosen = Room::whereKey(array_values((array) $request->rooms))->get();
 
         if ($chosen->isEmpty()) {
             return redirect()->back()->withDanger(__('عذراً، يجب أن تحدد قاعة واحدة على الأقل'));

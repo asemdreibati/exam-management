@@ -18,7 +18,7 @@ How the system assigns faculty members to exam rooms as **room heads**,
 | `app/Services/Distribution/MaxFlow/SelectionState.php` | Heuristic state carried from one role's run to the next. |
 | `app/Services/Distribution/DistributionResult.php` | Per-role assignments, or the role that could not be filled. |
 | `app/Services/Distribution/DistributionWriter.php` | Saves the result, including members of rooms shared by same-time courses. |
-| `app/Services/Distribution/RoomAssignment.php` | Saves what an admin changes by hand on the page of one room, for every exam in that room at that time. |
+| `app/Services/Distribution/RoomAssignment.php` | Saves what an admin changes by hand: the rooms of an exam, and the students and staff of one room. |
 | `app/Services/Distribution/MemberRole.php` | `RoomHead`, `Secertary`, `Observer` (names are stored in the database). |
 
 ## Request flow
@@ -142,6 +142,26 @@ time:
   staffed too.
 
 All rows are inserted in chunks of 500 at the end.
+
+## Changes by hand
+
+An admin can change the rooms of an exam, and the students and staff of one
+room. Both pages save through `RoomAssignment`, each change in one transaction:
+
+- Exams that use a room at the same time (`ExamSlot::overlaps`) have the same
+  staff. A change of the staff applies to all of them, and an exam that gets a
+  used room gets the members who are there.
+- A member has one role in a room and cannot be in two rooms at once
+  (`ExamSlot::collidesWith`). Unlike a room, which has to be emptied, a member can
+  go from an exam to one that starts the minute it ends; the distribution assigns
+  them that way too.
+- A room gets no more students than other exams leave places for at that time, and
+  an exam no more seats than it has students.
+- Objections, own courses and inactive members are **not** checked
+  ([known issue 8](known-issues.md#wrong-results-reported-as-success)).
+
+The page of a room disables what is not allowed, and the server checks it again
+when the page is saved. Other exams and other rotations are never touched.
 
 ## Guarantees
 

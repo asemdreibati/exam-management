@@ -38,15 +38,18 @@ class RoomAssignmentRequest extends FormRequest
         ];
     }
 
-    public function after(): array
+    public function after(RoomAssignment $assignment): array
     {
-        return [function (Validator $validator) {
+        return [function (Validator $validator) use ($assignment) {
             $members = array_merge(...array_values($this->staff()));
+            $busy = $assignment->busyElsewhere($this->route('rotation'), $this->route('course'), $this->route('specific_room'))->only($members);
 
             if ($members !== array_unique($members)) {
                 $validator->errors()->add('staff', 'لا يمكن أن يكون للعضو نفسه دوران في القاعة');
             } elseif (User::whereKey($members)->count() !== count($members)) {
                 $validator->errors()->add('staff', 'أحد الأعضاء الذين اخترتهم غير موجود');
+            } elseif ($busy->isNotEmpty()) {
+                $validator->errors()->add('staff', 'مكلّف في قاعة أخرى في الوقت نفسه: '.$busy->implode('، '));
             }
         }];
     }

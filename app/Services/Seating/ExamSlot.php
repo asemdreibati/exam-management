@@ -35,6 +35,17 @@ final class ExamSlot
             && $other->start <= $this->end;
     }
 
+    /**
+     * Whether nobody can be at both exams. A member can go from an exam to one that
+     * starts the minute it ends; the distribution assigns them that way too.
+     */
+    public function collidesWith(self $other): bool
+    {
+        return $this->date === $other->date
+            && $this->start < $other->end
+            && $other->start < $this->end;
+    }
+
     private static function minutes(string $time): int
     {
         [$hours, $minutes] = array_map('intval', explode(':', $time));
