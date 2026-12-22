@@ -589,3 +589,22 @@ Found by installing the project from scratch on PHP 8.3 and MariaDB. Details in
 - The scripts of the page frame looked for a button and an indicator that only
   signed-in users have, and stopped with two errors on the start page. No visible
   change; the console of the browser is clean now.
+
+### 2026-12-22: changing a room by hand is safe
+
+Found with the first tests of this page; the faults are as old as the page.
+
+- **Changing the staff or the students of a room also changed earlier rotations.**
+  The number of students was written to every rotation in which the exam was in the
+  same room. Existing data: 14 such pairs of exam and room.
+- **Replacing a member failed with an error** when the room was shared with another
+  exam and a third exam took place elsewhere at the same time, or when an earlier
+  rotation had the same exam in the same room. Half of the change was saved, so
+  the two exams in one room had different staff.
+- **Adding an exam to a room of another exam** without ticking a head removed the
+  staff of both.
+- The change is now one transaction for all exams in the room at that time, and
+  touches nothing else. The number of students has to be between 1 and the places
+  in the room, and nobody can have two roles in it; otherwise the page says so.
+- **Operators:** numbers of students in earlier rotations that were changed this
+  way cannot be recovered from the database, only from a backup.

@@ -196,6 +196,9 @@ $remaining_places_in_this_course=$entered_students_number-($occupied_number_of_s
                     @if($is_runned_algorithm)
                         {{-- to prevent choosing members before run fordFerkrson --}}
                         <label for="members" class="form-label" style="margin-left:16px;margin-top:16px">الأعضاء :</label>
+                        @error('staff')
+                            <span class="text-danger">{{ $message }}</span>
+                        @enderror
                         <div class="mb-3" style="margin:0 5px;">
                             <div class="row num_of_members" style="flex-flow: nowrap;color: black;padding: 6px;background-color: #eceded;border-radius: 15px;width:99%;margin:0 5px">
                                 <div class="col-sm-4" style="width:33%;background-color: #f8f9fa;border-radius: 15px 0 0 15px;height: 60px;text-align: center;margin-right:5px">

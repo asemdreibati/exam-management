@@ -18,6 +18,7 @@ How the system assigns faculty members to exam rooms as **room heads**,
 | `app/Services/Distribution/MaxFlow/SelectionState.php` | Heuristic state carried from one role's run to the next. |
 | `app/Services/Distribution/DistributionResult.php` | Per-role assignments, or the role that could not be filled. |
 | `app/Services/Distribution/DistributionWriter.php` | Saves the result, including members of rooms shared by same-time courses. |
+| `app/Services/Distribution/RoomAssignment.php` | Saves what an admin changes by hand on the page of one room, for every exam in that room at that time. |
 | `app/Services/Distribution/MemberRole.php` | `RoomHead`, `Secertary`, `Observer` (names are stored in the database). |
 
 ## Request flow

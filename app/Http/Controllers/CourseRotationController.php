@@ -3,10 +3,11 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use App\Http\Requests\RoomAssignmentRequest;
 use App\Models\Rotation;
 use App\Models\Course;
 use App\Models\Room;
-use App\Models\User;
+use App\Services\Distribution\RoomAssignment;
 use App\Http\Controllers\MaxMinRoomsCapacity\Stock;
 class CourseRotationController extends Controller
 {
@@ -51,91 +52,12 @@ class CourseRotationController extends Controller
             'pure_disabled_users_for_joining_room'));
     }
 
-    public function customize_room_for_course(Request $request, Rotation $rotation, Course $course, Room $specific_room){//dd($request);
-        //dd(count($specific_room->users->toArray()));
-        //calculate rooms_this_course_rotation
-        $rooms_this_course=Stock::getRoomsForSpecificCourse($rotation, $course);            //dd($request);
-         //calc Joining rooms and disabled rooms and courses_common_with_time
-        list($disabled_rooms, $joining_rooms, $courses_common_with_time)=Stock::getDisabledAndJoiningRoomsAndCommonCoursesWithTime($rotation, $course);
-        //calculate rooms_this_course_rotation
-        
-        //verify members passed
-        // if($request->get('roomheads') == null && $request->get('secertaries') == null && $request->get('observers') == null)
-        //     return redirect()->back()->withDanger(__("عذرا يجب أن تحدد رئيس قاعة واحد وأمين سر واحد ومراقب واحد على الأقل"));
-        // elseif($request->get('secertaries') == null && $request->get('observers') == null)
-        //     return redirect()->back()->withDanger(__("عذرا يجب أن تحدد أمين سر واحد ومراقب واحد على الأقل"));
-        // elseif($request->get('roomheads') == null && $request->get('secertaries') == null)
-        //     return redirect()->back()->withDanger(__("عذرا يجب أن تحدد رئيس قاعة واحد وأمين سر واحد على الأقل"));
-        // elseif($request->get('roomheads') == null && $request->get('observers') == null)
-        //     return redirect()->back()->withDanger(__("عذرا يجب أن تحدد رئيس قاعة واحد ومراقب واحد على الأقل"));
-        // elseif($request->get('roomheads') == null)
-        //     return redirect()->back()->withWarning(__("عذرا يجب أن تحدد رئيس قاعة واحد على الأقل"));
-        // elseif($request->get('secertaries') == null)
-        //     return redirect()->back()->withWarning(__("عذرا يجب أن تحدد أمين سر واحد على الأقل"));
-        // elseif($request->get('observers') == null)
-        //     return redirect()->back()->withWarning(__("عذرا يجب أن تحدد مراقب واحد على الأقل"));
-
-        //verify roomheads passed - must be Doctors
-        // foreach ($request->get('roomheads') as $room_head_user_id) {
-        //     $room_head_user=User::find($room_head_user_id);
-        //     if($room_head_user->role != "دكتور")
-        //         return redirect()->back()->withWarning(__("عذرا رئيس القاعة يجب أن يكون دكتور"));
-        // }
-        
-        if(!in_array($specific_room->id,$rooms_this_course) && !in_array($specific_room->id, $joining_rooms)){//New Room
-            //Done
-            $course->distributionRoom()->attach($specific_room->id, ['rotation_id'=>$rotation->id,'num_student_in_room'=> $request['num_student_in_room']]);
-            $specific_room->users()->attach($request->get('roomheads'), ['rotation_id'=>$rotation->id,'course_id'=>$course->id,'roleIn'=> 'RoomHead']);
-            $specific_room->users()->attach($request->get('secertaries'), ['rotation_id'=>$rotation->id,'course_id'=>$course->id,'roleIn'=> 'Secertary']);    
-            $specific_room->users()->attach($request->get('observers'), ['rotation_id'=>$rotation->id,'course_id'=>$course->id,'roleIn'=> 'Observer']);
-        }elseif(in_array($specific_room->id, $disabled_rooms) && in_array($specific_room->id, $rooms_this_course) ){//Manage Room
-            foreach ($courses_common_with_time as $course_common_with_time) {
-                if($course_common_with_time->id == $course->id)
-                    $course->distributionRoom()->updateExistingPivot($specific_room->id, ['rotation_id'=>$rotation->id,'num_student_in_room'=> $request['num_student_in_room']]);
-                else
-                    $course_common_with_time->distributionRoom()->updateExistingPivot($specific_room->id, ['rotation_id'=>$rotation->id,'num_student_in_room'=> Stock::getOccupiedNumberOfStudentsInThisCourseInSpecificRoom($rotation, $course_common_with_time, $specific_room->id) ]);
-
-                $specific_room->users()->wherePivot('rotation_id',$rotation->id)->wherePivot('course_id',$course_common_with_time->id)->detach();
-                $specific_room->users()->attach($request->get('roomheads'), ['rotation_id'=>$rotation->id,'course_id'=>$course_common_with_time->id,'roleIn'=> 'RoomHead']);
-                $specific_room->users()->attach($request->get('secertaries'), ['rotation_id'=>$rotation->id,'course_id'=>$course_common_with_time->id,'roleIn'=> 'Secertary']);    
-                $specific_room->users()->attach($request->get('observers'), ['rotation_id'=>$rotation->id,'course_id'=>$course_common_with_time->id,'roleIn'=> 'Observer']);
-            }
-        }elseif(in_array($specific_room->id, $joining_rooms) ){//Joining Room
-            $exist_users_in_request = ($request->get('roomheads')&&count($request->get('roomheads'))) || ($request->get('roomheads')&&count($request->get('secertaries'))) || ($request->get('roomheads')&&count($request->get('observers')));
-            foreach ($courses_common_with_time as $course_common_with_time) {
-                if($course_common_with_time->id == $course->id){
-                    $course_common_with_time->distributionRoom()->attach($specific_room->id, ['rotation_id'=>$rotation->id,'num_student_in_room'=> $request['num_student_in_room']]);
-                    if($exist_users_in_request){
-                        $specific_room->users()->attach($request->get('roomheads'), ['rotation_id'=>$rotation->id,'course_id'=>$course_common_with_time->id,'roleIn'=> 'RoomHead']);
-                        $specific_room->users()->attach($request->get('secertaries'), ['rotation_id'=>$rotation->id,'course_id'=>$course_common_with_time->id,'roleIn'=> 'Secertary']);    
-                        $specific_room->users()->attach($request->get('observers'), ['rotation_id'=>$rotation->id,'course_id'=>$course_common_with_time->id,'roleIn'=> 'Observer']);
-                    }
-                }else{
-                    if(count($course_common_with_time->distributionRoom()->where('id',$specific_room->id)->toBase()->get())){
-                        $course_common_with_time->distributionRoom()->updateExistingPivot($specific_room->id, ['rotation_id'=>$rotation->id,'num_student_in_room'=> Stock::getOccupiedNumberOfStudentsInThisCourseInSpecificRoom($rotation, $course_common_with_time, $specific_room->id)]);
-                        $specific_room->users()->wherePivot('rotation_id',$rotation->id)->wherePivot('course_id',$course_common_with_time->id)->detach();
-                        if ($exist_users_in_request) {
-                            $specific_room->users()->attach($request->get('roomheads'), ['rotation_id' => $rotation->id, 'course_id' => $course_common_with_time->id, 'roleIn' => 'RoomHead']);
-                            $specific_room->users()->attach($request->get('secertaries'), ['rotation_id' => $rotation->id, 'course_id' => $course_common_with_time->id, 'roleIn' => 'Secertary']);
-                            $specific_room->users()->attach($request->get('observers'), ['rotation_id' => $rotation->id, 'course_id' => $course_common_with_time->id, 'roleIn' => 'Observer']);
-                        }
-                    }
-                }
-            }
-            //dd(1);
-        }elseif(! in_array($specific_room->id, $disabled_rooms) && in_array($specific_room->id, $rooms_this_course) ){//SingleRoom
-            //Done
-            $course->distributionRoom()->updateExistingPivot($specific_room->id, ['num_student_in_room'=> $request['num_student_in_room']]);
-            $specific_room->users()->wherePivot('rotation_id',$rotation->id)->wherePivot('course_id',$course->id)->detach();
-            $specific_room->users()->attach($request->get('roomheads'),['rotation_id'=>$rotation->id,'course_id'=>$course->id,'roleIn'=> 'RoomHead']);
-            $specific_room->users()->attach($request->get('secertaries'), ['rotation_id'=>$rotation->id,'course_id'=>$course->id,'roleIn'=> 'Secertary']);    
-            $specific_room->users()->attach($request->get('observers'), ['rotation_id'=>$rotation->id,'course_id'=>$course->id,'roleIn'=> 'Observer']);
-
-        }
-
+    public function customize_room_for_course(RoomAssignmentRequest $request, Rotation $rotation, Course $course, Room $specific_room, RoomAssignment $assignment)
+    {
+        $assignment->save($rotation, $course, $specific_room, $request->integer('num_student_in_room'), $request->staff());
 
         return redirect("/rotations/$rotation->id/course/$course->id/edit")
-        ->withSuccess(__('Room '.$specific_room->room_name.' in Course '.$course->course_name.' updated successfully'));
+            ->withSuccess(__('Room '.$specific_room->room_name.' in Course '.$course->course_name.' updated successfully'));
     }
 
     public function show(Rotation $rotation, Course $course)
