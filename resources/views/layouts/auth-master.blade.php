@@ -28,9 +28,6 @@
       }
     </style>
 
-
-    <!-- Custom styles for this template -->
-    <link href="signin.css" rel="stylesheet">
 </head>
 <body class="text-center absolute top-0 w-full h-full bg-gray-900"
 style="

@@ -44,20 +44,3 @@
      </div>
  </div>
 {{-- popE --}}
-{{-- popS --}}
- <div class="modal fade" id="ErrorPopUp" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
-    <div class="modal-dialog" style="margin: 300px 50%;">
-              <div class="cubic row">
-                 <!--Cubic Begin------------------------------>
-                     <div class="rubiks-loader">
-                     <div class="Error">
-                   <img src="{{ asset('img/1.jpg') }}" alt="{{ __('error') }}">
-                     </div>
-                 </div>
-                 <!--Cubic End------------------------------>
-             </div>
-       
-       
-     </div>
- </div>
-{{-- popE --}}

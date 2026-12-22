@@ -554,3 +554,10 @@ Found by installing the project from scratch on PHP 8.3 and MariaDB. Details in
   is read before Laravel handles errors, so on a server that displays them the
   warning would have been printed above every page. The new name is used there.
 - The tests now name the source of a deprecation instead of only counting it.
+
+### 2026-12-22: pages no longer ask for files that do not exist
+
+- Every page asked for a stylesheet and a picture that are not in the project, and
+  the login page for a second copy of its stylesheet. The server starts the whole
+  application to answer each of these with "not found", so every page cost two or
+  three extra requests. No visible change.

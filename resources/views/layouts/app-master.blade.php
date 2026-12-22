@@ -12,7 +12,6 @@
     <link href="{!! url('assets/bootstrap/css/bootstrap.min.css') !!}" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css?family=Raleway" rel="stylesheet">{{-- added --}}
     <link rel="stylesheet" href="{!! url('assets/css/popUp_cubic.css') !!}">
-    <link rel="stylesheet" href="{!! url('assets/css/globalStyle.css') !!}">
 
     <!-- Custom styles for this template -->
     {{-- <link href="{!! url('assets/css/app.css') !!}" rel="stylesheet"> --}}
