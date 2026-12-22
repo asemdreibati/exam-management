@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Models\User;
 use App\Services\Distribution\MemberRole;
+use App\Services\Distribution\RoomAssignment;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Validator;
 
@@ -17,12 +18,12 @@ class RoomAssignmentRequest extends FormRequest
         return true;
     }
 
-    public function rules(): array
+    public function rules(RoomAssignment $assignment): array
     {
-        $room = $this->route('specific_room');
+        $limit = $assignment->studentsThatFit($this->route('rotation'), $this->route('course'), $this->route('specific_room'));
 
         return [
-            'num_student_in_room' => ['required', 'integer', 'min:1', 'max:'.($room->capacity + $room->extra_capacity)],
+            'num_student_in_room' => ['required', 'integer', 'min:1', "max:$limit"],
             'roomheads' => 'nullable|array',
             'secertaries' => 'nullable|array',
             'observers' => 'nullable|array',
@@ -32,7 +33,7 @@ class RoomAssignmentRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'num_student_in_room.max' => 'القاعة لا تتسع لأكثر من :max',
+            'num_student_in_room.max' => 'لا يمكن وضع أكثر من :max من طلاب هذا المقرر في القاعة',
             'num_student_in_room' => 'أدخل عدد الطلاب في القاعة',
         ];
     }

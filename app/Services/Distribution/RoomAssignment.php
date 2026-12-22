@@ -41,6 +41,24 @@ class RoomAssignment
     }
 
     /**
+     * The most students of an exam that can sit in a room: other exams may use a part of
+     * the room at that time, and students who sit in other rooms are not counted twice.
+     */
+    public function studentsThatFit(Rotation $rotation, Course $course, Room $room): int
+    {
+        $students = $rotation->coursesProgram()->findOrFail($course->id)->pivot->students_number;
+        $others = array_diff($this->coursesInTheRoom($rotation, $course, $room->id), [$course->id]);
+        $seats = fn () => DB::table('course_room_rotation')->where('rotation_id', $rotation->id);
+
+        $withoutSeat = $students
+            - $seats()->where('course_id', $course->id)->where('room_id', '<>', $room->id)->sum('num_student_in_room');
+        $freePlaces = $room->capacity + $room->extra_capacity
+            - $seats()->where('room_id', $room->id)->whereIn('course_id', $others)->sum('num_student_in_room');
+
+        return min($freePlaces, $withoutSeat);
+    }
+
+    /**
      * @param array<string, int[]> $staff member ids per role, by the names of MemberRole
      */
     public function save(Rotation $rotation, Course $course, Room $room, int $students, array $staff): void

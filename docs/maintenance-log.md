@@ -682,3 +682,10 @@ a course that is missing here puts a doctor into the exam of their own course.
   now leaves out whoever is head of the exam division today, unless they are in the
   room. Existing data: the first user is the head of the division and has never
   been assigned to a room, so nothing was lost there.
+
+### 2026-12-22: the number of students in a room is checked against current data
+
+- The page of a room offers only possible numbers, but they may be outdated when
+  two admins work at the same time. When saving, the number may not exceed the
+  places that other exams leave free at that time, nor the students of the exam who
+  have no seat in another room. Otherwise the page says how many are possible.

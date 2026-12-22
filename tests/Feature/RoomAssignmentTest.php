@@ -84,6 +84,15 @@ class RoomAssignmentTest extends TestCase
         $this->assertSame(['2026 A R2' => '5 students, RoomHead new head'], array_diff_assoc($this->assignments(), $before));
     }
 
+    public function test_no_student_gets_two_seats(): void
+    {
+        DB::table('course_rotation')->where('course_id', $this->courses['A'])->update(['students_number' => 22]);
+
+        // 20 of them are in R1.
+        $this->save('A', 'R2', 3, [], [], [])->assertSessionHasErrors('num_student_in_room');
+        $this->save('A', 'R2', 2, [], [], [])->assertSessionHas('success');
+    }
+
     public function test_the_page_lists_everybody_who_is_in_the_room(): void
     {
         $boxes = fn () => preg_match_all('/<input[^>]*name="observers\[(\d+)\]"/', $this->get($this->page('A', 'R1'))->assertOk()->getContent(), $found) ? $found[1] : [];
@@ -106,7 +115,7 @@ class RoomAssignmentTest extends TestCase
         return [
             'no number of students' => ['', ['new head'], [], 'num_student_in_room'],
             'negative number' => [-7, ['new head'], [], 'num_student_in_room'],
-            'more students than places' => [51, ['new head'], [], 'num_student_in_room'],
+            'more students than the other exam leaves places for' => [31, ['new head'], [], 'num_student_in_room'],
             'one member in two roles' => [20, ['new head'], ['new head'], 'staff'],
             'a member that does not exist' => [20, ['deleted'], [], 'staff'],
         ];
