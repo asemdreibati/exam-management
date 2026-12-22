@@ -47,8 +47,7 @@ days) is affected.
 11. **The exam program table puts courses under the wrong study year** when year
     1, 2 or 3 has two or more exams on the same date. The objection pages use the
     same table. *Existing data:* not affected.
-12. **Exam dates are not checked against the rotation** on the server. A limit in
-    the browser covers most cases but needs jQuery from Google's CDN.
+12. ~~**Exam dates are not checked against the rotation.**~~ Fixed 2026-12-22.
 
 ### Limits that show with real use
 

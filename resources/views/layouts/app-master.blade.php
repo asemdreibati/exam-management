@@ -2527,7 +2527,6 @@ div.h4 {
     <script src="{!! url('assets/js/courses_room_edit.js') !!}"></script>
     <script src="{!! url('assets/js/progress.js') !!}"></script>
     <script src="{!! url('assets/js/scrollTopDown.js') !!}"></script>
-    <script src="{!! url('assets/js/rotation_date_starting_ending.js') !!}"></script>
     @show
   </body>
 </html>

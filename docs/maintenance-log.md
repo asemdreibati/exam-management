@@ -371,3 +371,12 @@ Found by installing the project from scratch on PHP 8.3 and MariaDB. Details in
   assignment with them. Both buttons are hidden once staff are assigned, but a
   page left open in another tab still sent the request. The server now refuses
   and asks to reset the staff first.
+
+### 2026-12-22: a new exam is checked before it enters the program
+
+- Only the course name, duplicates and the largest number of students were
+  checked, so an exam could be added outside the rotation, without students or
+  without a time. The server now checks every field, shows the message next to it
+  and keeps what was entered.
+- The date field is limited to the rotation by the page itself. The script that
+  did it only worked after a click and with jQuery loaded; it is deleted.
