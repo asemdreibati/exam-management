@@ -13,7 +13,8 @@ use Illuminate\Support\Facades\DB;
  *
  * Exams are taken in course order. Each fills the active rooms that no
  * overlapping exam uses, in room order, until all of its students have a seat.
- * Rooms are used no fuller than necessary; see docs/seating.md.
+ * Rooms are used no fuller than necessary, and a crowded sitting is arranged to
+ * waste as few seats as possible; see docs/seating.md.
  */
 final class StudentSeating
 {
@@ -29,7 +30,7 @@ final class StudentSeating
 
     public function seat(Rotation $rotation): void
     {
-        $rooms = Room::where('is_active', 1)->orderBy('id')->toBase()->get(['id', 'capacity', 'extra_capacity'])->all();
+        $rooms = Room::where('is_active', 1)->orderBy('id')->toBase()->get(['id', 'capacity', 'extra_capacity'])->keyBy('id')->all();
         $rows = [];
         foreach ($this->groupsCompetingForRooms($this->exams($rotation)) as $exams) {
             foreach ($this->seatGroup($exams, $rooms) as $course => $studentsPerRoom) {
@@ -123,34 +124,91 @@ final class StudentSeating
     }
 
     /**
-     * Seat a group as sparsely as possible. When that leaves students without
-     * a seat, use the rooms fuller for the whole group, and keep the plan that
-     * leaves the fewest out.
+     * Seat every exam by its own rule. When that leaves students without a seat,
+     * pack the group first and let the exams spread out again afterwards.
      *
      * @return array<int, array<int, int>> students per course id and room id
      */
     private function seatGroup(array $exams, array $rooms): array
     {
-        $best = [];
-        $fewestLeftOut = PHP_INT_MAX;
-        for ($fullness = self::EVERY_OTHER_SEAT; $fullness <= self::EVERY_SEAT && $fewestLeftOut > 0; $fullness++) {
-            $plan = [];
-            $leftOut = 0;
-            $slotsInRoom = [];
-            foreach ($exams as $course => $exam) {
-                $freeRooms = array_filter($rooms, fn ($room) => !$this->overlapsAny($exam['slot'], $slotsInRoom[$room->id] ?? []));
-                $plan[$course] = $this->fill($freeRooms, $exam['students'], max($fullness, $exam['fullness']));
-                $leftOut += $exam['students'] - array_sum($plan[$course]);
-                foreach (array_keys($plan[$course]) as $room) {
-                    $slotsInRoom[$room][] = $exam['slot'];
-                }
-            }
-            if ($leftOut < $fewestLeftOut) {
-                [$best, $fewestLeftOut] = [$plan, $leftOut];
+        $plan = $this->spread($exams, $rooms, []);
+        if ($this->seated($plan) === array_sum(array_column($exams, 'students'))) {
+            return $plan;
+        }
+        $packed = $this->spread($exams, $rooms, $this->pack($exams, $rooms));
+
+        return $this->seated($packed) > $this->seated($plan) ? $packed : $plan;
+    }
+
+    /**
+     * Give each exam, in course order, the rooms its own rule asks for, as far
+     * as the other exams in the plan leave them free. No exam loses seats.
+     */
+    private function spread(array $exams, array $rooms, array $plan): array
+    {
+        foreach ($exams as $course => $exam) {
+            $studentsPerRoom = $this->fill($this->freeRooms($course, $exams, $rooms, $plan), $exam['students'], $exam['fullness']);
+            if (array_sum($studentsPerRoom) >= array_sum($plan[$course] ?? [])) {
+                $plan[$course] = $studentsPerRoom;
             }
         }
 
-        return $best;
+        return $plan;
+    }
+
+    /**
+     * Seat the exams by start time, the largest first, and waste as few seats as possible.
+     */
+    private function pack(array $exams, array $rooms): array
+    {
+        uasort($exams, fn ($a, $b) => $a['slot']->start <=> $b['slot']->start ?: $b['students'] <=> $a['students']);
+
+        $plan = [];
+        foreach ($exams as $course => $exam) {
+            $chosen = $this->bestFit($this->freeRooms($course, $exams, $rooms, $plan), $exam['students']);
+            $plan[$course] = $this->fill($chosen, $exam['students'], self::EVERY_SEAT);
+        }
+
+        return $plan;
+    }
+
+    /**
+     * The rooms that hold the students with the fewest seats to spare, and of
+     * those the fewest rooms. All rooms, when even together they are too small.
+     */
+    private function bestFit(array $rooms, int $students): array
+    {
+        $choices = [0 => []]; // the fewest rooms for each total number of seats
+        foreach ($rooms as $room) {
+            foreach ($choices as $seats => $chosen) {
+                $total = $seats + $this->seatsIn($room, self::EVERY_SEAT);
+                if ($seats < $students && (!isset($choices[$total]) || count($choices[$total]) > count($chosen) + 1)) {
+                    $choices[$total] = [...$chosen, $room];
+                }
+            }
+        }
+        $enough = array_filter(array_keys($choices), fn ($seats) => $seats >= $students);
+
+        return $choices[$enough ? min($enough) : max(array_keys($choices))];
+    }
+
+    /**
+     * Rooms that no other exam in the plan uses at the time of this one.
+     */
+    private function freeRooms(int $course, array $exams, array $rooms, array $plan): array
+    {
+        foreach ($plan as $other => $studentsPerRoom) {
+            if ($other !== $course && $exams[$course]['slot']->overlaps($exams[$other]['slot'])) {
+                $rooms = array_diff_key($rooms, $studentsPerRoom);
+            }
+        }
+
+        return $rooms;
+    }
+
+    private function seated(array $plan): int
+    {
+        return array_sum(array_map('array_sum', $plan));
     }
 
     /**

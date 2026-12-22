@@ -69,6 +69,15 @@ class StudentSeatingTest extends TestCase
         $this->assertSame(['Algebra' => ['R1' => 40], 'Physics' => ['R2' => 40]], $this->seat());
     }
 
+    public function test_a_small_exam_leaves_the_hall_to_the_one_that_needs_it(): void
+    {
+        $this->rooms(['Hall' => [100, null], 'Small' => [10, null]]);
+        $this->exam('Seminar', students: 10);
+        $this->exam('Algebra', students: 100);
+
+        $this->assertSame(['Seminar' => ['Small' => 10], 'Algebra' => ['Hall' => 100]], $this->seat());
+    }
+
     public function test_a_shortage_does_not_crowd_exams_at_other_times(): void
     {
         $this->rooms(['R1' => [20, 20], 'R2' => [20, 20]]);
@@ -77,6 +86,19 @@ class StudentSeatingTest extends TestCase
         $this->exam('History', students: 40, time: '14:00');
 
         $this->assertSame(['R1' => 20, 'R2' => 20], $this->seat()['History']);
+    }
+
+    public function test_a_shortage_does_not_crowd_later_exams_through_the_ones_in_between(): void
+    {
+        $this->rooms(['R1' => [10, 10], 'R2' => [10, 10], 'R3' => [10, 10], 'R4' => [5, null]]);
+        $this->exam('Algebra', students: 30, time: '09:00');
+        $this->exam('Physics', students: 20, time: '09:00');
+        $this->exam('History', students: 5, time: '10:30');
+        $this->exam('Compilers', students: 22, year: 4, time: '12:00');
+
+        $seats = $this->seat();
+        $this->assertSame(77, array_sum(array_map('array_sum', $seats)));
+        $this->assertSame(['R1' => 11, 'R2' => 11], $seats['Compilers']);
     }
 
     public function test_an_exam_does_not_use_the_room_of_a_longer_one_still_running(): void

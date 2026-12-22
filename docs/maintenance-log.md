@@ -720,3 +720,18 @@ a course that is missing here puts a doctor into the exam of their own course.
   the first and gets the right message.
 - Checked with two signed-in admins who send their requests at the same moment, on
   MySQL 8.4 and MariaDB: an error page in 31 of 64 tries before, in none of 96 now.
+
+### 2026-12-22: crowded sittings get the rooms that fit best
+
+- "Every student gets a seat when the building has one" (above) was not quite true.
+  With a hall of 100 and a room of 10, an exam of 10 could take the hall, and 90
+  students of the next exam had no seat. And one crowded sitting in the morning
+  packed the exams of the afternoon too, when others linked them.
+- Exams that do not all fit are now arranged by start time, the largest first, in
+  the rooms that waste the fewest seats, and then spread out again as far as they
+  can (rule 5 in [seating.md](seating.md)). Sittings that fit without this keep
+  their rooms: both existing rotations get exactly the seats they had.
+- Measured on random sittings that can be seated completely. Building of 28 rooms:
+  the old rule left students out in 50 of 1,127 when 90% of the seats are needed and
+  in 405 of 911 at 95%, the new one in none. 8 rooms at 85%: 3,450 of 9,367 before,
+  20 now. Random days in 10 rooms, 6 to 14 exams each: 1,592 of 4,851 before, 71 now.

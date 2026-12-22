@@ -3,13 +3,13 @@
 namespace App\Services\Seating;
 
 /**
- * When an exam occupies its rooms.
+ * When an exam occupies its rooms. Start and end are minutes after midnight.
  */
 final class ExamSlot
 {
     private function __construct(
         private readonly string $date,
-        private readonly int $start,
+        public readonly int $start,
         private readonly int $end,
     ) {
     }

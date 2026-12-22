@@ -30,9 +30,20 @@ How the students of each exam are given rooms, when an admin presses
    seats. An exam with more students than all ordinary seats together (rooms
    122–128 not counted, see [known-issues.md](known-issues.md)) uses every seat.
 4. If an exam does not fit, its own rooms are filled further, one step at a time.
-   If exams at the same time still do not all fit, that whole group is seated
-   again with fuller rooms, and the plan that leaves the fewest students without
-   a seat is kept. Exams at other times are not affected.
+5. If exams at the same time still do not all fit, they are arranged anew:
+   - By start time, and the largest exam first, each takes the free rooms that
+     waste the fewest seats, with every seat used. A small exam no longer sits in
+     the hall that a large one needs.
+   - Then each exam spreads out again by rules 1 and 3, over the rooms that are
+     left. So only the exams that have to are crowded.
+
+   The new arrangement is used when it seats more students. It covers all exams
+   that overlap each other, directly or through others in between; all other exams
+   keep their rooms.
+
+The arrangement is good, but not always the best possible one: in a building with
+few rooms, a sitting that needs more than 80% of all seats can still leave students
+out who would fit in another arrangement.
 
 Seating again replaces all earlier seats of the rotation, in one transaction. It
 is refused once staff are assigned to the rooms, because removing a room removes
