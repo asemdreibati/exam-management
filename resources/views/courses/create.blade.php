@@ -40,11 +40,11 @@
                 <div class="mb-3">
                     <label for="department" class="form-label">السنة :</label>
                     <select class="form-control" name="studing_year" class="form-control" required>
-                            <option value='1'>سنة أولى</option>
-                            <option value='2'>سنة ثانية</option>
-                            <option value='3'>سنة ثالثة </option>
-                            <option value='4'>سنة رابعة</option>
-                            <option value='5'>سنة خامسة</option>
+                            <option value='1' @selected(old('studing_year') == 1)>سنة أولى</option>
+                            <option value='2' @selected(old('studing_year') == 2)>سنة ثانية</option>
+                            <option value='3' @selected(old('studing_year') == 3)>سنة ثالثة </option>
+                            <option value='4' @selected(old('studing_year') == 4)>سنة رابعة</option>
+                            <option value='5' @selected(old('studing_year') == 5)>سنة خامسة</option>
                     </select>
                     @if ($errors->has('studing_year'))
                         <span class="text-danger text-left">{{ $errors->first('studing_year') }}</span>
@@ -53,8 +53,8 @@
                 <div class="mb-3">
                     <label for="department" class="form-label">الفصل :</label>
                     <select class="form-control" name="semester" class="form-control" required>
-                            <option value='1'>فصل أول</option>
-                            <option value='2'>فصل ثاني</option>
+                            <option value='1' @selected(old('semester') == 1)>فصل أول</option>
+                            <option value='2' @selected(old('semester') == 2)>فصل ثاني</option>
                     </select>
                     @if ($errors->has('semester'))
                         <span class="text-danger text-left">{{ $errors->first('semester') }}</span>
@@ -70,7 +70,8 @@
                             <input type="checkbox" id="{{ $department->id }}" 
                             name="department_ids[{{ $department->id }}]"
                             value="{{ $department->id }}"
-                            class='rooms toggler-wrapper style-4'/>
+                            class='rooms toggler-wrapper style-4'
+                            @checked(old("department_ids.$department->id"))/>
                             {{ $department->name }}
                             </label>
                         @endforeach

@@ -608,3 +608,15 @@ Found with the first tests of this page; the faults are as old as the page.
   in the room, and nobody can have two roles in it; otherwise the page says so.
 - **Operators:** numbers of students in earlier rotations that were changed this
   way cannot be recovered from the database, only from a backup.
+
+### 2026-12-22: rooms and courses are checked when they are changed too
+
+- Editing had weaker rules than creating. A course could take the name of another
+  one, although exams are added to the program by name; an empty name ended in an
+  error page. Creating and editing use the same rules now, with messages in Arabic.
+- The places of a room were checked as text, so "-5" was accepted. They have to be
+  whole numbers between 1 and 1000, the extra places between 0 and 1000.
+- A room without extra places could not be edited without inventing a number for
+  them (22 of the 28 rooms in the existing data).
+- After a refusal, the forms keep the year, the semester and the departments. They
+  used to jump back to the first year, which was easy to save by mistake.

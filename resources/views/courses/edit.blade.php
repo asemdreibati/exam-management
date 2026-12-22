@@ -28,7 +28,7 @@
                 @csrf
                 <div class="mb-3">
                     <label for="course_name" class="form-label">أسم المقرر :</label>
-                    <input value="{{ $course->course_name }}"
+                    <input value="{{ old('course_name', $course->course_name) }}"
                         type="text"
                         class="form-control"
                         name="course_name"
@@ -41,11 +41,11 @@
                 <div class="mb-3">
                     <label for="studing_year" class="form-label">سنة المقرر :</label>
                     <select class="form-control" name="studing_year" class="form-control" required>
-                            <option value='1' {{ $course->studing_year=='1'?'selected':'' }}>سنة أولى</option>
-                            <option value='2' {{ $course->studing_year=='2'?'selected':'' }}>سنة ثانية</option>
-                            <option value='3' {{ $course->studing_year=='3'?'selected':'' }}>سنة ثالثة </option>
-                            <option value='4' {{ $course->studing_year=='4'?'selected':'' }}>سنة رابعة</option>
-                            <option value='5' {{ $course->studing_year=='5'?'selected':'' }}>سنة خامسة</option>
+                            <option value='1' @selected(old('studing_year', $course->studing_year) == 1)>سنة أولى</option>
+                            <option value='2' @selected(old('studing_year', $course->studing_year) == 2)>سنة ثانية</option>
+                            <option value='3' @selected(old('studing_year', $course->studing_year) == 3)>سنة ثالثة </option>
+                            <option value='4' @selected(old('studing_year', $course->studing_year) == 4)>سنة رابعة</option>
+                            <option value='5' @selected(old('studing_year', $course->studing_year) == 5)>سنة خامسة</option>
                     </select>
                     @if ($errors->has('studing_year'))
                         <span class="text-danger text-left">{{ $errors->first('studing_year') }}</span>
@@ -54,8 +54,8 @@
                 <div class="mb-3">
                     <label for="semester" class="form-label">فصل المقرر :</label>
                     <select class="form-control" name="semester" class="form-control" required>
-                            <option value='1' {{ $course->semester=='1'?'selected':'' }}>فصل أول</option>
-                            <option value='2' {{ $course->semester=='2'?'selected':'' }}>فصل ثاني</option>
+                            <option value='1' @selected(old('semester', $course->semester) == 1)>فصل أول</option>
+                            <option value='2' @selected(old('semester', $course->semester) == 2)>فصل ثاني</option>
                     </select>
                     @if ($errors->has('semester'))
                         <span class="text-danger text-left">{{ $errors->first('semester') }}</span>

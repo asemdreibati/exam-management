@@ -1,17 +1,10 @@
 <?php
 
 namespace App\Http\Controllers;
-use App\Models\Rotation;
+use App\Http\Requests\CourseRequest;
 use App\Models\Course;
-use App\Models\Department;
-use App\Models\Room;
-use App\Models\Lecture;
-use App\Models\User;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use Carbon\Carbon;
-use Ramsey\Uuid\Type\Integer;
 use Illuminate\Support\Facades\DB;
+
 class CoursesController extends Controller
 {
     public function index()
@@ -25,19 +18,12 @@ class CoursesController extends Controller
         return view('courses.create');
     }
 
-    public function store(Request $request)
+    public function store(CourseRequest $request)
     {
-        $this->validate($request,[
-            'course_name' => 'required|min:1|max:40|unique:courses,course_name',
-            'faculty_id' => 'required'
-        ],[
-            'course_name.unique' => 'the name of course already exist'
-        ]);
-        $course = Course::create($request->except('department_ids'));
-        if($request->department_ids){
-            $course->departments()->detach();
-            $course->departments()->attach($request->department_ids);
-        }
+        DB::transaction(function () use ($request) {
+            $course = Course::create($request->safe()->except('department_ids'));
+            $course->departments()->sync($request->departmentIds());
+        });
 
         return redirect()->route("courses.index")
         ->withSuccess(__('course '.$request->course_name.' created successfully'));
@@ -45,17 +31,17 @@ class CoursesController extends Controller
     
     public function edit(Course $course)
     {
-        $current_departments_ids=$course->departments->pluck('id')->toArray();
+        // After a refused change, show the boxes as they were ticked.
+        $current_departments_ids = old() ? array_keys(old('department_ids', [])) : $course->departments->pluck('id')->toArray();
         return view('courses.edit',compact('course','current_departments_ids'));
     }
 
-    public function update(Request $request,Course $course)
+    public function update(CourseRequest $request, Course $course)
     {
-        $course->update($request->except('department_ids'));
-        $course->departments()->detach();
-        if($request->department_ids && count($request->department_ids)){
-            $course->departments()->attach(array_keys($request->department_ids));
-        }
+        DB::transaction(function () use ($request, $course) {
+            $course->update($request->safe()->except('department_ids'));
+            $course->departments()->sync($request->departmentIds());
+        });
 
         return redirect()->route("courses.index")
         ->withSuccess(__('course '.$request->course_name.' updated successfully'));

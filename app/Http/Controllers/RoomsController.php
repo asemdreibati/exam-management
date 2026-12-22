@@ -1,6 +1,7 @@
 <?php
 
 namespace App\Http\Controllers;
+use App\Http\Requests\RoomRequest;
 use App\Models\Room;
 use Illuminate\Http\Request;
 
@@ -45,28 +46,13 @@ class RoomsController extends Controller
     /**
      * Store a newly created resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
+     * @param  \App\Http\Requests\RoomRequest  $request
      * @return \Illuminate\Http\Response
      */
-    public function store(Request $request)
+    public function store(RoomRequest $request)
     {
-        $this->validate($request,[
-            'room_name' => 'required|min:1|max:20|unique:rooms,room_name',
-            'capacity' => 'required|min:1|max:1000',
-            'faculty_id' => 'required'
-        ],[
-            'room_name.unique'=>'the name of room already exist'
-        ]);
-        Room::create(
-            [
-                'room_name'=> $request->room_name,
-                'capacity'=> $request->capacity,
-                'extra_capacity'=> $request->extra_capacity,
-                'location'=> $request->location,
-                'notes'=> $request->notes,
-                'faculty_id' =>  $request['faculty_id'],
-            ]
-        );
+        Room::create($request->validated());
+
         return redirect()->route('rooms.index')
             ->withSuccess(__('room created successfully.'));
     }
@@ -85,20 +71,14 @@ class RoomsController extends Controller
     /**
      * Update the specified resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
+     * @param  \App\Http\Requests\RoomRequest  $request
      * @param  \App\Models\room  $room
      * @return \Illuminate\Http\Response
      */
-    public function update(Request $request, Room $room)
+    public function update(RoomRequest $request, Room $room)
     {
-        $this->validate($request,[
-            'room_name' => 'required|min:1|max:20',
-            'capacity' => 'required|min:1|max:1000',
-            'faculty_id' => 'required'
-        ],[
-            'room_name.exists'=>'the name of room does not exist'
-        ]);
-        $room->update($request->all());
+        $room->update($request->validated());
+
         return redirect()->route('rooms.index')
             ->withSuccess(__('room updated successfully.'));
     }

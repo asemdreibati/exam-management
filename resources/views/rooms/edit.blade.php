@@ -24,48 +24,44 @@
                 @csrf
                 <div class="mb-3">
                     <label for="roon-name" class="form-label">Room Name :</label>
-                    <input value="{{ $room->room_name }}"
+                    <input value="{{ old('room_name', $room->room_name) }}"
                         type="text"
                         class="form-control"
                         name="room_name"
-                        placeholder="room_name"
-                        value="{{$room->room_name}}" required>
+                        placeholder="room_name" required>
                     @if ($errors->has('room_name'))
                         <span class="text-danger text-left">{{ $errors->first('room_name') }}</span>
                     @endif
                 </div>
                 <div class="mb-3">
                     <label for="capacity" class="form-label">السعة :</label>
-                    <input value="{{ $room->capacity }}"
+                    <input value="{{ old('capacity', $room->capacity) }}"
                         type="number"
                         class="form-control"
                         name="capacity"
-                        placeholder="capacity"
-                        value="{{$room->capacity}}" required>
+                        placeholder="capacity" required>
                     @if ($errors->has('capacity'))
                         <span class="text-danger text-left">{{ $errors->first('capacity') }}</span>
                     @endif
                 </div>
                 <div class="mb-3">
                     <label for="extra_capacity" class="form-label">السعة الإضافية :</label>
-                    <input value="{{ $room->extra_capacity }}"
+                    <input value="{{ old('extra_capacity', $room->extra_capacity) }}"
                         type="number"
                         class="form-control"
                         name="extra_capacity"
-                        placeholder="extra_capacity"
-                        value="{{$room->extra_capacity}}" required>
+                        placeholder="extra_capacity">
                     @if ($errors->has('extra_capacity'))
                         <span class="text-danger text-left">{{ $errors->first('extra_capacity') }}</span>
                     @endif
                 </div>
                 <div class="mb-3">
                     <label for="location" class="form-label">الموقع :</label>
-                    <input value="{{ $room->location }}"
+                    <input value="{{ old('location', $room->location) }}"
                         type="text"
                         class="form-control"
                         name="location"
-                        placeholder="location"
-                        value="{{$room->location}}">
+                        placeholder="location">
                     @if ($errors->has('location'))
                         <span class="text-danger text-left">{{ $errors->first('location') }}</span>
                     @endif
@@ -76,7 +72,7 @@
                         type="text"
                         class="form-control"
                         name="notes"
-                        placeholder="notes">{{ $room->notes }}</textarea>
+                        placeholder="notes">{{ old('notes', $room->notes) }}</textarea>
                     @if ($errors->has('notes'))
                         <span class="text-danger text-left">{{ $errors->first('notes') }}</span>
                     @endif
