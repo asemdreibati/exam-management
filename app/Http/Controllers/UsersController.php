@@ -95,7 +95,7 @@ class UsersController extends Controller
             ->withSuccess($user->username.' not active now.');
         }else {
             if($user->role==="دكتور")
-                $latest_rotation?->initial_members()->attach($user->id,['options'=> '{"1":"on"}']);
+                $latest_rotation?->initial_members()->syncWithoutDetaching([$user->id => ['options' => '{"1":"on"}']]);
             $user->is_active = 1;
             $user->save();
             return redirect()->route('users.index')

@@ -69,6 +69,21 @@ class InitialMembersTest extends TestCase
         }
     }
 
+    public function test_a_doctor_who_takes_part_again_is_a_head_of_a_room(): void
+    {
+        $doctor = User::find($this->members['doctor']);
+        $doctor->update(['role' => 'دكتور']);
+        $this->patch(route('users.isActive', $doctor))->assertSessionHas('success');
+        $this->assertFalse((bool) $doctor->fresh()->is_active);
+
+        // A page that was opened earlier can still put them on the list.
+        $this->save('post', 'store', ['doctor' => [2 => 'on']]);
+        $this->patch(route('users.isActive', $doctor))->assertSessionHas('success');
+
+        $this->assertTrue((bool) $doctor->fresh()->is_active);
+        $this->assertMembers(heads: ['doctor'], secretaries: []);
+    }
+
     private function save(string $method, string $action, array $roles)
     {
         session()->forget(['success', 'warning']);

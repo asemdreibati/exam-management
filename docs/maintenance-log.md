@@ -735,3 +735,9 @@ a course that is missing here puts a doctor into the exam of their own course.
   the old rule left students out in 50 of 1,127 when 90% of the seats are needed and
   in 405 of 911 at 95%, the new one in none. 8 rooms at 85%: 3,450 of 9,367 before,
   20 now. Random days in 10 rooms, 6 to 14 exams each: 1,592 of 4,851 before, 71 now.
+
+### 2026-12-22: a doctor on the list of members can be switched on
+
+- Switching a doctor on in the users list also puts them on the list of members of
+  the newest rotation, as a head of a room. If they were on it already, the button
+  ended in an error page and never worked. Now their entry is updated.
