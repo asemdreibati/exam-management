@@ -100,6 +100,8 @@ vendor/bin/phpunit        # in-memory SQLite, no database server needed
 
 `exam:setup` works once, on an installation without an admin. Sign in with that
 admin, then add the rooms, the courses, the members and a rotation, in that order.
+If the only admin forgets their password, run
+`php artisan exam:reset-password <username or email>`.
 
 - [docs/distribution.md](docs/distribution.md): how member distribution works, its guarantees and tests, and how to change it safely.
 - [docs/seating.md](docs/seating.md): how students are given rooms.

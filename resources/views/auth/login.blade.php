@@ -41,6 +41,7 @@
         </div> --}}
 
         <button class="w-100 btn btn-lg btn-primary mb-3" type="submit">Login</button>
+        <p class="text-light" dir="rtl">نسيت كلمة المرور؟ اطلب كلمة جديدة من شعبة الامتحانات.</p>
         @include('auth.partials.copy')
     </form>
     <span class="developers" style="color:#404040;color: #404040;position: absolute;right: 13px;bottom: 3px;">Developed By : Ali Abodaraa - Asem Dribati</span>

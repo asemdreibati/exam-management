@@ -140,9 +140,7 @@
                 <button type="submit" class="btn btn-primary">تعديل</button>
                 <a href="{{ route('users.index') }}" class="btn btn-default">إلغاء</a>
             </form>
-            @if(Auth::user()->is($user))
-                @include('users.password_form')
-            @endif
+            @include('users.password_form')
         </div>
     </div>
 @endsection

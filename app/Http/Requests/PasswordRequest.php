@@ -7,15 +7,19 @@ use Illuminate\Validation\Rules\Password;
 
 class PasswordRequest extends FormRequest
 {
+    /**
+     * The route lets in the owner of the account and admins only.
+     */
     public function authorize(): bool
     {
-        return $this->user()->is($this->route('user'));
+        return true;
     }
 
     public function rules(): array
     {
         return [
-            'current_password' => 'required|current_password',
+            // Not asked when an admin helps somebody who forgot it.
+            'current_password' => $this->changesOwnPassword() ? 'required|current_password' : 'exclude',
             'password' => ['required', 'confirmed', Password::defaults()],
         ];
     }
@@ -29,6 +33,11 @@ class PasswordRequest extends FormRequest
             'password.confirmed' => 'التأكيد لا يطابق كلمة المرور الجديدة',
             'password.min' => 'كلمة المرور قصيرة، أدخل :min أحرف على الأقل',
         ];
+    }
+
+    public function changesOwnPassword(): bool
+    {
+        return $this->user()->is($this->route('user'));
     }
 
     /**

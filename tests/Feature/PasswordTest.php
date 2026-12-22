@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Testing\TestResponse;
@@ -89,6 +90,57 @@ class PasswordTest extends TestCase
 
         auth()->forgetGuards();
         $this->get(route('users.edit', $this->member))->assertOk()->assertSee('تم تغيير كلمة المرور.');
+    }
+
+    public function test_an_admin_gives_a_member_a_new_password(): void
+    {
+        $this->post('/login', ['username' => 'admin', 'password' => 'admin-password']);
+        $form = $this->get(route('users.edit', $this->member))->assertOk()->assertSee(route('users.password', $this->member), false);
+        $form->assertDontSee('name="current_password"', false);
+
+        $this->change($this->member, 'short')->assertSessionHasErrors('password');
+        $this->change($this->member, 'new-password')->assertSessionHas('success');
+        $this->assertPassword('new-password', $this->member);
+
+        // The admin is still signed in, as themselves.
+        auth()->forgetGuards();
+        $this->get(route('users.create'))->assertOk();
+        $this->assertAuthenticatedAs($this->admin);
+    }
+
+    public function test_an_admin_needs_the_current_password_for_their_own_account(): void
+    {
+        $this->actingAs($this->admin)->get(route('users.edit', $this->admin))->assertSee('name="current_password"', false);
+
+        $this->change($this->admin, 'new-password')->assertSessionHasErrors('current_password');
+        $this->assertPassword('admin-password', $this->admin);
+    }
+
+    public function test_the_console_sets_a_new_password(): void
+    {
+        $this->artisan('exam:reset-password', ['account' => $this->admin->email])
+            ->expectsQuestion('New password for "admin" (leave empty to generate one)', 'new-password')
+            ->expectsQuestion('Repeat the password', 'new-password')
+            ->assertSuccessful();
+        $this->assertPassword('new-password', $this->admin);
+
+        $this->assertSame(0, Artisan::call('exam:reset-password', ['account' => 'admin', '--no-interaction' => true]));
+        $this->assertSame(1, preg_match('/^Password: (\S{16})$/m', Artisan::output(), $match));
+        $this->assertPassword($match[1], $this->admin);
+    }
+
+    public function test_the_console_changes_nothing_when_the_input_is_wrong(): void
+    {
+        $this->artisan('exam:reset-password', ['account' => 'nobody'])->assertFailed();
+        foreach ([['short', 'short'], ['new-password', 'mistyped']] as [$password, $repeated]) {
+            $this->artisan('exam:reset-password', ['account' => 'admin'])
+                ->expectsQuestion('New password for "admin" (leave empty to generate one)', $password)
+                ->expectsQuestion('Repeat the password', $repeated)
+                ->expectsOutput('Nothing was changed.')
+                ->assertFailed();
+        }
+
+        $this->assertPassword('admin-password', $this->admin);
     }
 
     public function test_a_new_account_needs_a_password_of_eight_characters(): void

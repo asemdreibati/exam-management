@@ -2,12 +2,13 @@
 
 namespace App\Console\Commands;
 
+use App\Console\AsksForPassword;
 use App\Models\Faculty;
 use App\Models\User;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Support\Str;
+use Illuminate\Validation\Rules\Password;
 
 /**
  * Prepares a new installation: one faculty, its departments and the first
@@ -15,6 +16,8 @@ use Illuminate\Support\Str;
  */
 class SetupCommand extends Command
 {
+    use AsksForPassword;
+
     protected $signature = 'exam:setup
         {--faculty= : Name of the faculty}
         {--department=* : Name of a department (repeat the option for several)}
@@ -37,10 +40,7 @@ class SetupCommand extends Command
             'username' => $this->option('username') ?? $this->ask('Admin username', 'admin'),
             'email' => $this->option('email') ?? $this->ask('Admin email'),
         ];
-        $password = (string) $this->secret('Admin password (leave empty to generate one)');
-        $generated = $password === '';
-        $input['password'] = $generated ? Str::password(16, symbols: false) : $password;
-        $input['password_confirmation'] = $generated ? $input['password'] : $this->secret('Repeat the password');
+        $input += $this->askForPassword('Admin password');
 
         $validator = Validator::make($input, [
             'faculty' => 'required|string|max:255',
@@ -48,7 +48,7 @@ class SetupCommand extends Command
             'departments.*' => 'required|string|max:255|distinct',
             'username' => 'required|string|max:255|unique:users',
             'email' => 'required|email|max:255|unique:users',
-            'password' => 'required|string|min:8|confirmed',
+            'password' => ['required', 'confirmed', Password::defaults()],
         ]);
         if ($validator->fails()) {
             foreach ($validator->errors()->all() as $message) {
@@ -75,10 +75,7 @@ class SetupCommand extends Command
         });
 
         $this->info("Admin \"{$input['username']}\" created.");
-        if ($generated) {
-            $this->line("Password: {$input['password']}");
-            $this->line('It is not shown again. Change it after signing in.');
-        }
+        $this->showGeneratedPassword();
         $this->line('Next: sign in at '.route('login.show').', add the rooms and courses, then create a rotation.');
 
         return self::SUCCESS;

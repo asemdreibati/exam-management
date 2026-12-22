@@ -26,9 +26,8 @@ days) is affected.
 4. **After the distribution, the interface cannot move or add one exam** without
    resetting the rooms and every staff assignment. The course page shows date,
    time and duration as read-only.
-5. **A forgotten password cannot be reset by anyone**, admin included. The only
-   way out is deleting and re-creating the account. (The last admin deleting
-   their own account: fixed 2026-12-22.)
+5. ~~**A forgotten password cannot be reset by anyone**, and the last admin can
+   delete their own account.~~ Fixed 2026-12-22. See [accounts.md](accounts.md).
 
 ### Wrong results reported as success
 

@@ -219,7 +219,9 @@ class UsersController extends Controller
         $user->update(['password' => $request->password]);
 
         // A changed password ends every session of the account except this one.
-        Auth::setUser($user);
+        if ($request->changesOwnPassword()) {
+            Auth::setUser($user);
+        }
 
         return redirect()->route('users.edit', $user)->withSuccess('تم تغيير كلمة المرور.');
     }

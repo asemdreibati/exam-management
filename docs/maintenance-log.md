@@ -475,3 +475,13 @@ Found by installing the project from scratch on PHP 8.3 and MariaDB. Details in
   changed it. Sessions now end with their next click once the password of the
   account has changed; only the one that changed it stays open.
 - **Operators:** nothing to do. Sessions open at the time of the update continue.
+
+### 2026-12-22: a forgotten password can be replaced
+
+- Nobody could help a member who forgot their password; the account had to be
+  deleted, which also deletes its past observations. Admins now set a new one at
+  the end of the member's "تعديل" page, and the login page says whom to ask.
+- `php artisan exam:reset-password <username or email>` does the same on the
+  server, for an admin nobody else can help.
+- **Users will notice** the password form on the page of every account they may
+  edit. Admins need the current password only for their own.
