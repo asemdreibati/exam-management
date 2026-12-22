@@ -35,6 +35,8 @@ visitors look like one address and share one limit.
 - At least 8 characters, wherever one is chosen: a new account, a change, and
   `php artisan exam:setup` (`Password::defaults()`).
 - Members change their own at the end of their "تعديل" page, with the current one.
+- A new password ends all sessions of that account on other devices with their
+  next click (`AuthenticateSession`). The session that changed it stays open.
 
 ## Tests
 

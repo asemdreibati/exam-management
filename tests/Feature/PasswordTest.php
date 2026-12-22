@@ -70,6 +70,27 @@ class PasswordTest extends TestCase
         $this->assertPassword('admin-password', $this->admin);
     }
 
+    public function test_a_change_ends_the_other_sessions_of_the_account(): void
+    {
+        $this->post('/login', ['username' => 'member', 'password' => 'old-password']);
+        $this->get(route('users.profile', $this->member))->assertOk();
+
+        $this->member->update(['password' => 'new-password']); // on another device
+
+        auth()->forgetGuards();
+        $this->get(route('users.profile', $this->member))->assertRedirect(route('login.show'));
+        $this->assertGuest();
+    }
+
+    public function test_the_session_that_changed_the_password_stays_open(): void
+    {
+        $this->post('/login', ['username' => 'member', 'password' => 'old-password']);
+        $this->change($this->member, 'new-password', 'old-password')->assertSessionHas('success');
+
+        auth()->forgetGuards();
+        $this->get(route('users.edit', $this->member))->assertOk()->assertSee('تم تغيير كلمة المرور.');
+    }
+
     public function test_a_new_account_needs_a_password_of_eight_characters(): void
     {
         $account = ['email' => 'new@example.com', 'username' => 'new', 'role' => 'مهندس', 'faculty_id' => $this->member->faculty_id, 'number_of_observation' => 3, 'city' => 'City', 'property' => '0'];

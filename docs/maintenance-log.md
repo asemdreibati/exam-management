@@ -468,3 +468,10 @@ Found by installing the project from scratch on PHP 8.3 and MariaDB. Details in
   was removed before saving but not when signing in. Both are fixed.
 - The cancel link of the profile form was not closed, so everything after it
   would have been part of the link.
+
+### 2026-12-22: a new password signs out the other devices
+
+- Somebody already signed in with a stolen password stayed in after its owner
+  changed it. Sessions now end with their next click once the password of the
+  account has changed; only the one that changed it stays open.
+- **Operators:** nothing to do. Sessions open at the time of the update continue.

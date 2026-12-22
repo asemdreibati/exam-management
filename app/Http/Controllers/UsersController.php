@@ -12,6 +12,7 @@ use App\Http\Requests\PasswordRequest;
 use App\Http\Requests\StoreUserRequest;
 use App\Http\Requests\UpdateUserRequest;
 use App\Http\Controllers\MaxMinRoomsCapacity\Stock;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\LazyCollection;
 use PhpOffice\PhpSpreadsheet\Helper\Size;
 
@@ -216,6 +217,9 @@ class UsersController extends Controller
     public function updatePassword(User $user, PasswordRequest $request)
     {
         $user->update(['password' => $request->password]);
+
+        // A changed password ends every session of the account except this one.
+        Auth::setUser($user);
 
         return redirect()->route('users.edit', $user)->withSuccess('تم تغيير كلمة المرور.');
     }
