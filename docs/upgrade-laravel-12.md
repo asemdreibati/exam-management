@@ -53,8 +53,8 @@ still supports that structure, so the newer, slimmer skeleton was not adopted.
   hashed it twice and locked the user out. Existing cost-10 hashes keep
   working; a test checks this.
 - **Permission tables migration**: refreshed from the v6 stub under the same
-  filename. It creates the same tables and columns, and databases that
-  already ran it skip it.
+  filename. It creates the same tables and columns, and creates nothing when
+  the tables are already there.
 - **Tests**: PHPUnit 11 needs static data providers and `#[DataProvider]`
   attributes; `phpunit.xml` uses `<source>` instead of `<coverage>`; the user
   factory hashes its default password once with `Hash::make`.
@@ -72,7 +72,7 @@ MariaDB 10.11 (`--no-dev`, `APP_DEBUG=false`, cached config, routes and views).
    ```
    composer install --no-dev --optimize-autoloader
    rm -f bootstrap/cache/*.php          # cached package/provider lists from Laravel 8
-   php artisan migrate                  # nothing new to run on an existing database
+   php artisan migrate                  # an existing database only records the permission tables migration
    php artisan optimize:clear
    ```
 3. If you cache config or routes in production, rebuild them:
@@ -101,5 +101,15 @@ deliver what this page said:
   `ClassNameCaseTest` now checks the spelling of every reference to an
   application class.
 
+- **`php artisan migrate` failed on the existing database** ("table
+  'permissions' already exists"). The page said databases that had the tables
+  would skip the migration, but the latest existing database has the tables
+  without a record of the migration. The migration now does nothing when the
+  tables exist (`ExistingDatabaseMigrationTest`).
+
 If you deployed the October version on PHP 8.4.1 or newer it works, but update
-to get the security fixes. No database changes.
+to get the security fixes.
+
+After these corrections, the migrations and every page were run against a local
+copy of the existing database, and all of them succeeded. The one slow page is
+the Excel export: 22 seconds and 6,104 queries for the real rotation.

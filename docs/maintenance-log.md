@@ -238,8 +238,13 @@ Found by installing the project from scratch on PHP 8.3 and MariaDB. Details in
   import had the wrong letter case. The page smoke test had missed it, so
   `ClassNameCaseTest` now checks the spelling of every reference to an
   application class.
-- Checked: the full test suite on PHP 8.3; the documented production deployment
+- **`php artisan migrate` failed on the existing database**: it has the
+  permission tables but no record of their migration (added in `e824882`, whose
+  entry above wrongly says such databases skip it). The migration now does
+  nothing when the tables exist, and a test covers it.
+- Checked: the full test suite on PHP 8.3; the migrations and every page on a
+  local copy of the existing database; the documented production deployment
   in a clean copy on MariaDB 10.11; on PHP 8.2, that every application file
   parses and the application boots (the suite itself was not run on 8.2).
-- **Operators:** run `composer install` and `php artisan optimize:clear`. No
-  database changes.
+- **Operators:** run `composer install`, `php artisan migrate` and
+  `php artisan optimize:clear`. The migration only adds its own record.
