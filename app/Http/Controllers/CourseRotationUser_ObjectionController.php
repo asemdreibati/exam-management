@@ -2,16 +2,11 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use App\Models\Rotation;
 use App\Models\Course;
-use App\Models\Department;
-use App\Models\Room;
-use App\Models\Lecture;
+use App\Models\Rotation;
 use App\Models\User;
-use Illuminate\Support\Facades\Auth;
-use Carbon\Carbon;
-use Ramsey\Uuid\Type\Integer;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class CourseRotationUser_ObjectionController extends Controller
@@ -42,24 +37,19 @@ class CourseRotationUser_ObjectionController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function store(Request $request, Rotation $rotation,User $user){
-        $get_all_course_in_same_time=[];
-        if(isset($request->courses_objections_ids)){
-            foreach ((array)$request->courses_objections_ids as $key => $course_id) {
-                $date=$rotation->coursesProgram()->where('id',$course_id)->first()->pivot->date;
-                $time=$rotation->coursesProgram()->where('id',$course_id)->first()->pivot->time;
-                foreach ($rotation->coursesProgram()->wherePivot('date',$date)->wherePivot('time',$time)->get()->pluck('id') as $key => $id) {
-                    array_push($get_all_course_in_same_time,$id);
-                }
-            }
-            $rotation->coursesObjection()->attach(array_unique($get_all_course_in_same_time),['user_id'=>$user->id,'rotation_id'=>$rotation->id]);
+    public function store(Request $request, Rotation $rotation, User $user)
+    {
+        $courseIds = $this->examsAtTheTimesOf($rotation, (array) $request->courses_objections_ids);
 
-            return redirect()->back()
-            ->withSuccess(__('your objections created successfully.'));
-        }else{
+        if (! $courseIds) {
             return redirect()->back()
             ->withWarning(__('Please Select One Course At Least.'));
         }
+
+        $this->objections($rotation, $user)->syncWithoutDetaching($courseIds);
+
+        return redirect()->route('rotations.objections.edit', [$rotation, $user])
+        ->withSuccess(__('your objections created successfully.'));
     }
 
     /**
@@ -93,27 +83,35 @@ class CourseRotationUser_ObjectionController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function update(Request $request, Rotation $rotation,User $user){
+    public function update(Request $request, Rotation $rotation, User $user)
+    {
+        $courseIds = $this->examsAtTheTimesOf($rotation, (array) $request->courses_objections_ids);
 
-        $user->rotationsObjection()->detach($rotation->id);
+        DB::transaction(fn () => $this->objections($rotation, $user)->sync($courseIds));
 
-        $get_all_course_in_same_time=[];
-        if(isset($request->courses_objections_ids)){
-            foreach ((array)$request->courses_objections_ids as $key => $course_id) {
-                $date=$rotation->coursesProgram()->where('id',$course_id)->first()->pivot->date;
-                $time=$rotation->coursesProgram()->where('id',$course_id)->first()->pivot->time;
-                foreach ($rotation->coursesProgram()->wherePivot('date',$date)->wherePivot('time',$time)->get()->pluck('id') as $key => $id) {
-                    array_push($get_all_course_in_same_time,$id);
-                }
-            }
-            $rotation->coursesObjection()->attach(array_unique($get_all_course_in_same_time),['user_id'=>$user->id,'rotation_id'=>$rotation->id]);
+        return $courseIds
+            ? redirect()->back()->withSuccess(__('your objections updated successfully.'))
+            : redirect()->back()->withWarning(__('You Discard All your Objections.'));
+    }
 
-            return redirect()->back()
-            ->withSuccess(__('your objections updated successfully.'));
-        }else{
-            return redirect()->back()
-            ->withWarning(__('You Discard All your Objections.'));
-        }
+    /**
+     * The exams of this rotation that the member objects to.
+     */
+    private function objections(Rotation $rotation, User $user): BelongsToMany
+    {
+        return $user->coursesObjection()->withPivotValue('rotation_id', $rotation->id);
+    }
+
+    /**
+     * An objection is to a time, so it covers every exam that starts together with a chosen one.
+     *
+     * @return int[]
+     */
+    private function examsAtTheTimesOf(Rotation $rotation, array $courseIds): array
+    {
+        $program = $rotation->coursesProgram()->get()->groupBy(fn (Course $course) => $course->pivot->date.' '.$course->pivot->time);
+
+        return $program->filter(fn ($exams) => $exams->whereIn('id', $courseIds)->isNotEmpty())->flatten()->pluck('id')->all();
     }
 
     /**

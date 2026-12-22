@@ -644,3 +644,16 @@ a course that is missing here puts a doctor into the exam of their own course.
   room that no longer exists is ignored.
 - The message for a page without a chosen room asked for a course; it asks for a
   room now.
+
+### 2026-12-22: objections are not lost any more
+
+- **Changing objections could delete all of them.** The old ones were removed
+  before the new ones were checked. If one of the exams had left the program since
+  the page was opened, the member saw an error page and had no objections left, so
+  the distribution could put them where they cannot come.
+- Submitting the first form a second time, for example after the "back" button,
+  ended in an error page. The new objections are added to the earlier ones now.
+- **Members:** after the first form, the page with the saved objections opens. It
+  used to show an empty form again.
+- **Admins:** a member who reports an error page while changing objections before
+  this date should check their list.
