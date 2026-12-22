@@ -86,10 +86,12 @@ class CourseRotation_ExamProgramController extends Controller
      * @return \Illuminate\Http\Response
      */
     public function delete_course_from_program(Rotation $rotation, Course $course)
-    {   //dd($rotation->coursesProgram,$rotation->distributionCourse);
-        //$course->rotationsProgram()->detach($rotation->id);
-        $rotation->coursesProgram()->detach($course->id);//delete the row from coursesProgram and all rows in distributionCourse ??!!
-        //$rotation->distributionCourse()->detach($course->id);//delete the row from distributionCourse
+    {
+        // The database deletes the exam's rooms and their staff with it.
+        if (! $rotation->changeWithoutStaff(fn () => $rotation->coursesProgram()->detach($course->id), $course)) {
+            return redirect()->back()->withWarning(Rotation::RESET_STAFF_FIRST);
+        }
+
         return redirect()->route("rotations.program.show",$rotation->id)
             ->withSuccess(__('Course hided successfully.'));
     }
@@ -101,11 +103,10 @@ class CourseRotation_ExamProgramController extends Controller
     }
     public function initRoomsInAllCourses(Rotation $rotation)
     {
-        if ($rotation->hasStaff()) {
+        if (! $rotation->changeWithoutStaff(fn () => $rotation->distributionCourse()->detach())) {
             return redirect()->back()->withWarning(Rotation::RESET_STAFF_FIRST);
         }
 
-        $rotation->distributionCourse()->detach();
         return redirect()->route("rotations.program.show",$rotation->id)
             ->withSuccess(__('تمت تهيئة القاعات بنجاح'));
     }

@@ -20,11 +20,9 @@ class RotationsController extends Controller
 
     public function distributeStudents(Rotation $rotation, StudentSeating $seating)
     {
-        if ($rotation->hasStaff()) {
+        if (! $rotation->changeWithoutStaff(fn () => $seating->seat($rotation))) {
             return redirect()->back()->withWarning(Rotation::RESET_STAFF_FIRST);
         }
-
-        $seating->seat($rotation);
 
         $page = redirect("/rotations/$rotation->id/show");
         $shortages = $seating->shortages($rotation);
@@ -42,11 +40,17 @@ public function current_user_observations($user){
     return $user->id;
 }
 public function distributeMembersOfFaculty(Rotation $rotation, MembersDistributor $distributor, DistributionWriter $writer){
-    if ($rotation->hasStaff()) {
+    $result = null;
+    $distributed = $rotation->changeWithoutStaff(function () use ($rotation, $distributor, $writer, &$result) {
+        $result = $distributor->distribute($rotation);
+        if ($result->succeeded()) {
+            $writer->save($rotation, $result);
+        }
+    });
+
+    if (! $distributed) {
         return redirect()->back()->withWarning(__('تم توزيع المراقبات في هذه الدورة مسبقاً، قم بتهيئة المراقبات أولاً ثم أعد التوزيع'));
     }
-
-    $result = $distributor->distribute($rotation);
 
     if (!$result->succeeded()) {
         $warnings = [
@@ -56,8 +60,6 @@ public function distributeMembersOfFaculty(Rotation $rotation, MembersDistributo
         ];
         return redirect()->back()->withWarning(__($warnings[$result->unfilledRole->name]));
     }
-
-    DB::transaction(fn () => $writer->save($rotation, $result));
 
     return redirect("/rotations/$rotation->id/show")
     ->withSuccess(__('You have successfully distribute all Members to the sutable rooms'));

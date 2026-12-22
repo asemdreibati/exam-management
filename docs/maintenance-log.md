@@ -709,3 +709,14 @@ a course that is missing here puts a doctor into the exam of their own course.
 - New section [Changes by hand](distribution.md#changes-by-hand) with the rules for
   these pages. Still open in known issue 8: objections, own courses and inactive
   members.
+
+### 2026-12-22: an exam with staff is not deleted, and two admins can act at once
+
+- The button for deleting an exam disappears once its rooms have staff, but a page
+  that was opened earlier could still delete the exam and its staff. The server
+  refuses now, as it does for the rooms: reset the staff first.
+- Two admins who distributed, seated or reset at the same moment often got an error
+  page, although one of the two changes had been saved. The second one now waits for
+  the first and gets the right message.
+- Checked with two signed-in admins who send their requests at the same moment, on
+  MySQL 8.4 and MariaDB: an error page in 31 of 64 tries before, in none of 96 now.

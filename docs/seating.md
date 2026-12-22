@@ -36,7 +36,9 @@ How the students of each exam are given rooms, when an admin presses
 
 Seating again replaces all earlier seats of the rotation, in one transaction. It
 is refused once staff are assigned to the rooms, because removing a room removes
-its staff; so is resetting the rooms. Reset the staff first.
+its staff; so is resetting the rooms, and deleting an exam that has staff. Reset
+the staff first. `Rotation::changeWithoutStaff` makes this check and the change in
+one step, so that two admins cannot get in each other's way.
 
 When an exam still has more students than seats, the rest is seated anyway and a
 warning names each such exam with the number of students left out. The program

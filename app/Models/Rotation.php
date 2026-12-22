@@ -2,16 +2,18 @@
 
 namespace App\Models;
 
+use Closure;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 class Rotation extends Model
 {
     use HasFactory;
 
-    /** Shown instead of removing rooms that already have staff, which would delete the staff with them. */
-    public const RESET_STAFF_FIRST = 'تم توزيع المراقبات على قاعات هذه الدورة، وتغيير القاعات يحذفها. اضغط «تهيئة المراقبات» أولاً إذا أردت ذلك.';
+    /** Shown instead of removing exams or rooms that already have staff, which would delete the staff with them. */
+    public const RESET_STAFF_FIRST = 'تم توزيع المراقبات على القاعات، وهذا الإجراء يحذفها أيضاً. اضغط «تهيئة المراقبات» أولاً إذا أردت ذلك.';
 
     protected $fillable = [
         'name',
@@ -70,9 +72,35 @@ class Rotation extends Model
     public function users(){//many to many between Rotation & User
         return $this->belongsToMany('App\Models\User','course_room_rotation_user')->withPivot('rotation_id','course_id','room_id','user_id','roleIn');
     }
-    public function hasStaff(): bool
+    /**
+     * Whether members are assigned to rooms: of any exam, or of the given one.
+     */
+    public function hasStaff(?Course $exam = null): bool
     {
-        return $this->users()->exists();
+        return $this->users()
+            ->when($exam, fn ($staff) => $staff->where('course_room_rotation_user.course_id', $exam->id))
+            ->exists();
+    }
+
+    /**
+     * Make a change that is only allowed while there are no staff, see hasStaff().
+     *
+     * The rotation is locked from the check to the end of the change: a second admin
+     * who acts at the same moment waits, and then finds the staff assigned by the first.
+     *
+     * @return bool whether the change was made
+     */
+    public function changeWithoutStaff(Closure $change, ?Course $exam = null): bool
+    {
+        return DB::transaction(function () use ($change, $exam) {
+            static::whereKey($this->id)->lockForUpdate()->value('id');
+            if ($this->hasStaff($exam)) {
+                return false;
+            }
+            $change();
+
+            return true;
+        });
     }
     public function courses(){//many to many between Rotation & Course
         return $this->belongsToMany('App\Models\Course','course_room_rotation_user')->withPivot('rotation_id','course_id','room_id','user_id','roleIn');

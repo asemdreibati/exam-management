@@ -69,19 +69,34 @@ class RotationResetTest extends TestCase
         $this->assertSame([1, 1, 1], $this->rowsOf(Rotation::firstWhere('name', 'Second')));
     }
 
-    public function test_an_exam_or_a_rotation_is_deleted_without_touching_the_others(): void
+    public function test_an_exam_is_deleted_only_while_its_own_rooms_have_no_staff(): void
     {
         $this->actingAs($this->admin);
-        $courseId = DB::table('courses')->value('id');
+        $algebra = DB::table('courses')->value('id');
+        $physics = DB::table('courses')->insertGetId(['course_name' => 'Physics', 'semester' => 1, 'studing_year' => 1, 'faculty_id' => $this->rotation->faculty_id]);
+        $this->rotation->coursesProgram()->attach($physics, ['date' => today(), 'time' => '12:00:00', 'duration' => '01:30', 'students_number' => 30]);
+        $delete = fn (int $course) => $this->delete(route('rotations.course.delete_course_from_program', [$this->rotation, $course]));
 
-        $this->delete(route('rotations.course.delete_course_from_program', [$this->rotation, $courseId]))->assertSessionHas('success');
+        $delete($physics)->assertSessionHas('success');
+        $this->assertSame([1, 1, 1], $this->rowsOf($this->rotation));
+
+        $delete($algebra)->assertSessionHas('warning');
+        $this->assertSame([1, 1, 1], $this->rowsOf($this->rotation));
+
+        $this->rotation->users()->detach();
+        $delete($algebra)->assertSessionHas('success');
         $this->assertSame([0, 0, 0], $this->rowsOf($this->rotation));
 
-        $this->delete(route('rotations.destroy', $this->rotation))->assertSessionHas('success');
-        $this->assertModelMissing($this->rotation);
-
         $this->assertSame([1, 1, 1], $this->rowsOf(Rotation::firstWhere('name', 'Second')));
-        $this->assertDatabaseHas('courses', ['id' => $courseId]);
+        $this->assertDatabaseHas('courses', ['id' => $algebra]);
+    }
+
+    public function test_a_rotation_is_deleted_without_touching_the_others(): void
+    {
+        $this->actingAs($this->admin)->delete(route('rotations.destroy', $this->rotation))->assertSessionHas('success');
+
+        $this->assertModelMissing($this->rotation);
+        $this->assertSame([1, 1, 1], $this->rowsOf(Rotation::firstWhere('name', 'Second')));
     }
 
     #[DataProvider('resets')]
