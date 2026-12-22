@@ -98,6 +98,11 @@ php artisan serve
 vendor/bin/phpunit        # in-memory SQLite, no database server needed
 ```
 
+Every push runs the tests on GitHub, on PHP 8.2 to 8.5 with SQLite and on MySQL 8.4
+(`.github/workflows/tests.yml`). To run them on a MySQL or MariaDB server of your
+own, create an empty database `exam_tests` and use
+`vendor/bin/phpunit -c phpunit.mysql.xml`.
+
 `exam:setup` works once, on an installation without an admin. Sign in with that
 admin, then add the rooms, the courses, the members and a rotation, in that order.
 If the only admin forgets their password, run

@@ -150,7 +150,10 @@ newest rotation and only rooms with fewer than three people.
 The database may return exams of the same sitting in any order, and that order
 influences who is assigned. On MariaDB, repeated runs in one database nearly
 always agree, but a rebuilt copy of the same data often gives another result.
-The tests run on SQLite and do not show this.
+The recorded distributions show it: run on MariaDB 10.11, between 84 and 91 of the
+226 differ from the SQLite ones, and not the same ones each time. They all obey
+the rules, which are tested on both. That is why the MySQL test run leaves the
+recorded distributions out.
 
 *Possible fix:* add the id as the last sort key in every query that feeds the
 engine.

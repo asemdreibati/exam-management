@@ -501,3 +501,14 @@ Found by installing the project from scratch on PHP 8.3 and MariaDB. Details in
   member takes part in invigilation; an inactive member is meant to sign in and is
   told so on the home page. Corrected in [distribution.md](distribution.md) and
   [known-issues.md](known-issues.md); explained in [accounts.md](accounts.md).
+
+### 2026-12-22: tests run on GitHub with every push
+
+- `.github/workflows/tests.yml` runs all tests on PHP 8.2, 8.3, 8.4 and 8.5 with
+  SQLite, and on MySQL 8.4 with PHP 8.3. Until now they ran only by hand, on
+  whatever PHP was installed. The wrong PHP requirement of October went unnoticed
+  for that reason.
+- `phpunit.mysql.xml` runs the tests on a MySQL or MariaDB server, in a database
+  called `exam_tests`. The name is fixed because the tests empty the database.
+  The 226 recorded distributions are left out there; see
+  [known-issues.md](known-issues.md#7-the-order-of-exams-at-the-same-time-is-not-fixed).
