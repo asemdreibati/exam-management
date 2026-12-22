@@ -54,6 +54,23 @@ class UsersListTest extends TestCase
         $this->assertSame(User::orderBy('id')->pluck('username')->all(), $names);
     }
 
+    public function test_the_number_of_observations_is_set_for_a_role_or_for_everybody(): void
+    {
+        $facultyId = DB::table('faculties')->insertGetId(['name' => 'Faculty']);
+        $admin = User::factory()->admin()->create(['faculty_id' => $facultyId, 'username' => 'admin', 'role' => 'موظف إداري', 'number_of_observation' => 1]);
+        User::factory()->create(['faculty_id' => $facultyId, 'username' => 'doctor', 'role' => 'دكتور', 'number_of_observation' => 1]);
+        User::factory()->create(['faculty_id' => $facultyId, 'username' => 'engineer', 'role' => 'مهندس', 'property' => 'عضو هيئة فنية', 'number_of_observation' => 1]);
+
+        foreach ([
+            ['دكتور', 5, ['admin' => 1, 'doctor' => 5, 'engineer' => 1]],
+            ['عضو هيئة فنية', 6, ['admin' => 1, 'doctor' => 5, 'engineer' => 6]],
+            ['all_users', 7, ['admin' => 7, 'doctor' => 7, 'engineer' => 7]],
+        ] as [$role, $number, $expected]) {
+            $this->actingAs($admin)->patch('/users/setObservations', ['role_user' => $role, 'reset_vlaue' => $number])->assertSessionHas('success');
+            $this->assertEquals($expected, User::orderBy('username')->pluck('number_of_observation', 'username')->all());
+        }
+    }
+
     /**
      * @param User[] $users
      * @return array<int, string>

@@ -10,7 +10,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 /**
- * The three resets on the exam program page: program, rooms and staff.
+ * The three resets on the exam program page (program, rooms and staff), and deleting an exam or a rotation.
  */
 class RotationResetTest extends TestCase
 {
@@ -57,6 +57,31 @@ class RotationResetTest extends TestCase
 
         $this->assertSame($left, $this->rowsOf($this->rotation));
         $this->assertSame([1, 1, 1], $this->rowsOf(Rotation::firstWhere('name', 'Second')));
+    }
+
+    public function test_the_rooms_can_be_reset_once_the_staff_is_gone(): void
+    {
+        DB::table('course_room_rotation_user')->where('rotation_id', $this->rotation->id)->delete();
+
+        $this->actingAs($this->admin)->delete(route('rotations.initRoomsInAllCourses', $this->rotation))->assertSessionHas('success');
+
+        $this->assertSame([1, 0, 0], $this->rowsOf($this->rotation));
+        $this->assertSame([1, 1, 1], $this->rowsOf(Rotation::firstWhere('name', 'Second')));
+    }
+
+    public function test_an_exam_or_a_rotation_is_deleted_without_touching_the_others(): void
+    {
+        $this->actingAs($this->admin);
+        $courseId = DB::table('courses')->value('id');
+
+        $this->delete(route('rotations.course.delete_course_from_program', [$this->rotation, $courseId]))->assertSessionHas('success');
+        $this->assertSame([0, 0, 0], $this->rowsOf($this->rotation));
+
+        $this->delete(route('rotations.destroy', $this->rotation))->assertSessionHas('success');
+        $this->assertModelMissing($this->rotation);
+
+        $this->assertSame([1, 1, 1], $this->rowsOf(Rotation::firstWhere('name', 'Second')));
+        $this->assertDatabaseHas('courses', ['id' => $courseId]);
     }
 
     #[DataProvider('resets')]

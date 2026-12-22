@@ -689,3 +689,10 @@ a course that is missing here puts a doctor into the exam of their own course.
   two admins work at the same time. When saving, the number may not exceed the
   places that other exams leave free at that time, nor the students of the exam who
   have no seat in another room. Otherwise the page says how many are possible.
+
+### 2026-12-22: every action that changes data has a test
+
+- A comparison of all routes with the requests of the test suite showed 16 actions
+  that were never tested on their success path. The entries above come from
+  testing them; resetting rooms, deleting an exam or a rotation, and setting the
+  number of observations needed no change.
