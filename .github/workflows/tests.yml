@@ -29,19 +29,27 @@ jobs:
       - run: cp .env.example .env && php artisan key:generate
       - run: vendor/bin/phpunit
 
-  mysql:
-    name: PHP 8.3, MySQL 8.4
+  server:
+    name: PHP 8.3, ${{ matrix.database }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - database: mysql:8.4
+            ready: mysqladmin ping --host 127.0.0.1
+          - database: mariadb:10.4
+            ready: healthcheck.sh --connect --innodb_initialized
     services:
-      mysql:
-        image: mysql:8.4
+      database:
+        image: ${{ matrix.database }}
         env:
           MYSQL_DATABASE: exam_tests
           MYSQL_ROOT_PASSWORD: tests-only
         ports:
           - 3306:3306
-        options: --health-cmd "mysqladmin ping" --health-interval 5s --health-retries 20
+        options: --health-cmd "${{ matrix.ready }}" --health-interval 5s --health-retries 20
     env:
       DB_HOST: 127.0.0.1
       DB_USERNAME: root

@@ -91,15 +91,15 @@ A **same-time group** holds the courses on the same date whose exams overlap. Se
 ```
 composer install
 cp .env.example .env && php artisan key:generate
-# create an empty database and set DB_* in .env, then:
+# create an empty MySQL or MariaDB database and set DB_* in .env, then:
 php artisan migrate
 php artisan exam:setup    # asks for the faculty, its departments and the first admin
 php artisan serve
 vendor/bin/phpunit        # in-memory SQLite, no database server needed
 ```
 
-Every push runs the tests on GitHub, on PHP 8.2 to 8.5 with SQLite and on MySQL 8.4
-(`.github/workflows/tests.yml`). To run them on a MySQL or MariaDB server of your
+Every push runs the tests on GitHub: on PHP 8.2 to 8.5 with SQLite, and on MySQL 8.4
+and MariaDB 10.4 (`.github/workflows/tests.yml`). To run them on a server of your
 own, create an empty database `exam_tests` and use
 `vendor/bin/phpunit -c phpunit.mysql.xml`.
 
