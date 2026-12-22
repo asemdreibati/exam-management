@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Collection;
 
 class Rotation extends Model
 {
@@ -25,6 +26,19 @@ class Rotation extends Model
     //program1
         public function coursesProgram(){
             return $this->belongsToMany('App\Models\Course','course_rotation')->withPivot('course_id','rotation_id','date','time','students_number','duration');
+        }
+
+        /**
+         * The exams as a table shows them: per date, then per study year, by time.
+         *
+         * @return Collection<string, Collection<int, Collection<int, Course>>>
+         */
+        public function examsByDay(): Collection
+        {
+            return $this->coursesProgram()
+                ->orderByPivot('date')->orderByPivot('time')->orderBy('courses.id')
+                ->get()
+                ->groupBy(['pivot.date', 'studing_year']);
         }
     //program1
     //distribution_of_students_to_the_rooms2

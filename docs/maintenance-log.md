@@ -401,3 +401,17 @@ Found by installing the project from scratch on PHP 8.3 and MariaDB. Details in
 - Members can change their own user name, and a name such as `=HYPERLINK(…)` was
   written to the observations file as a formula, which Excel runs on the
   computer of the admin who opens it. Text starting with `=` now stays text.
+
+### 2026-12-22: exams appear under their own study year
+
+- Two exams of the same year on one day shifted every later exam of that day one
+  column to the right, on the exam program page and both objection pages. The
+  table now has one cell per study year, which can hold several exams, sorted by
+  time. The objection pages share their form.
+- The delete button of an exam without rooms was shown to members, who got a 403
+  when using it. Only admins see it now.
+- On the objection pages a click on a course name selects it, as the checkbox
+  does.
+- The program page loaded every staff assignment of the rotation several times
+  just to decide which buttons to show; it now asks the database a yes/no
+  question once.

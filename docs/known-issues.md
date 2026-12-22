@@ -44,9 +44,8 @@ days) is affected.
    is refused, like resetting the rooms, while staff are assigned.
 10. **The course page shows the date of another rotation** once a course belongs
     to more than one (`courses/show.blade.php` reads `rotationsProgram[0]`).
-11. **The exam program table puts courses under the wrong study year** when year
-    1, 2 or 3 has two or more exams on the same date. The objection pages use the
-    same table. *Existing data:* not affected.
+11. ~~**The exam program table puts courses under the wrong study year.**~~ Fixed
+    2026-12-22, on the objection pages too.
 12. ~~**Exam dates are not checked against the rotation.**~~ Fixed 2026-12-22.
 
 ### Limits that show with real use

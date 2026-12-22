@@ -43,22 +43,6 @@ class CourseRotation_ExamProgramController extends Controller
      */
     public function show(Rotation $rotation)//Done
     {
-        // $courses=DB::select('select * from courses');
-        // dd($courses);
-
-        $courses_info=[];
-        $courses_info=[];
-        foreach($rotation->coursesProgram as $course){
-              $courses_info[$course->pivot->date][$course->studing_year][$course->id]=$course->pivot->time;
-              ksort($courses_info[$course->pivot->date]);
-        }
-               // ksort($courses_info[$course->users[0]->pivot->date]);
-        ksort($courses_info);
-        //dd($courses_info);
-        //convert from array to json
-        //$countries = array("Mark" => "USA", "Raymond" => "UK", "Jeff" => "JPN", "Mike" => "DE");
-        //dd (json_encode($countries));
-
         //disabled some of things when the rotation is expired
         $today_date = date("Y-m-d");
         $rotation_end_date = $rotation->end_date; //from database
@@ -68,7 +52,13 @@ class CourseRotation_ExamProgramController extends Controller
         if ($rotation_end_time <= $today_time)
             $expire_rotation_date=true;
 
-        return view('Rotations.ExamProgram.show',compact('courses_info','rotation','expire_rotation_date'));
+        return view('Rotations.ExamProgram.show', [
+            'rotation' => $rotation,
+            'exams_by_day' => $rotation->examsByDay(),
+            'courses_with_rooms' => $rotation->distributionCourse()->distinct()->pluck('courses.id')->all(),
+            'has_staff' => $rotation->hasStaff(),
+            'expire_rotation_date' => $expire_rotation_date,
+        ]);
     }
 
     /**

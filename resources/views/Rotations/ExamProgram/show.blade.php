@@ -45,8 +45,8 @@
             </div> --}}
             <div class="text-center mb-4">
                 <div class="btn-group" role="group" aria-label="Basic example">
-                    @if(count($rotation->coursesProgram()->toBase()->get()) )
-                        @if(!count($rotation->rooms()->toBase()->get()))
+                    @if($exams_by_day->isNotEmpty())
+                        @if(!$has_staff)
                             @if(!count($rotation->initial_members()->toBase()->get()))
                                 <a href="{{ route('rotations.create_initial_members',$rotation->id) }}" class="btn btn-danger">
                                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-person-fill-add" viewBox="0 0 16 16">
@@ -59,7 +59,7 @@
                                   </svg> تعديل تعيينات الأعضاء</a>
                             @endif
                         @endif
-                        @if(!count($rotation->distributionCourse()->toBase()->get()))
+                        @if(!$courses_with_rooms)
                             <a href="#sortModalToggle" data-bs-toggle="modal" class='btn btn-secondary rounded-0 rounded-end'>
                                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-people" viewBox="0 0 16 16">
                                     <path d="M15 14s1 0 1-1-1-4-5-4-5 3-5 4 1 1 1 1h8Zm-7.978-1A.261.261 0 0 1 7 12.996c.001-.264.167-1.03.76-1.72C8.312 10.629 9.282 10 11 10c1.717 0 2.687.63 3.24 1.276.593.69.758 1.457.76 1.72l-.008.002a.274.274 0 0 1-.014.002H7.022ZM11 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm3-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM6.936 9.28a5.88 5.88 0 0 0-1.23-.247A7.35 7.35 0 0 0 5 9c-4 0-5 3-5 4 0 .667.333 1 1 1h4.216A2.238 2.238 0 0 1 5 13c0-1.01.377-2.042 1.09-2.904.243-.294.526-.569.846-.816ZM4.92 10A5.493 5.493 0 0 0 4 13H1c0-.26.164-1.03.76-1.724.545-.636 1.492-1.256 3.16-1.275ZM1.5 5.5a3 3 0 1 1 6 0 3 3 0 0 1-6 0Zm3-2a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z"/>
@@ -71,7 +71,7 @@
                                     <path d="M1 5v-.5a.5.5 0 0 1 1 0V5h.5a.5.5 0 0 1 0 1h-2a.5.5 0 0 1 0-1H1zm0 3v-.5a.5.5 0 0 1 1 0V8h.5a.5.5 0 0 1 0 1h-2a.5.5 0 0 1 0-1H1zm0 3v-.5a.5.5 0 0 1 1 0v.5h.5a.5.5 0 0 1 0 1h-2a.5.5 0 0 1 0-1H1z"/>
                                 </svg> إضافة مقرر للبرنامج
                             </a>
-                        @elseif(!count($rotation->rooms()->toBase()->get()))
+                        @elseif(!$has_staff)
                             <a href="#sortModalToggle" data-bs-toggle="modal" class='btn btn-dark rounded-0 rounded-end'>
                                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-people" viewBox="0 0 16 16">
                                 <path d="M15 14s1 0 1-1-1-4-5-4-5 3-5 4 1 1 1 1h8Zm-7.978-1A.261.261 0 0 1 7 12.996c.001-.264.167-1.03.76-1.72C8.312 10.629 9.282 10 11 10c1.717 0 2.687.63 3.24 1.276.593.69.758 1.457.76 1.72l-.008.002a.274.274 0 0 1-.014.002H7.022ZM11 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm3-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM6.936 9.28a5.88 5.88 0 0 0-1.23-.247A7.35 7.35 0 0 0 5 9c-4 0-5 3-5 4 0 .667.333 1 1 1h4.216A2.238 2.238 0 0 1 5 13c0-1.01.377-2.042 1.09-2.904.243-.294.526-.569.846-.816ZM4.92 10A5.493 5.493 0 0 0 4 13H1c0-.26.164-1.03.76-1.724.545-.636 1.492-1.256 3.16-1.275ZM1.5 5.5a3 3 0 1 1 6 0 3 3 0 0 1-6 0Zm3-2a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z"/>
@@ -84,7 +84,7 @@
                             </svg> تهيئة القاعات</a>
                             @include('layouts.partials.initialization.initializationRoomsInAllCourses',['route_info' => ['rotations.initRoomsInAllCourses',$rotation->id],'header_text'=>'تهيئة القاعات','description'=>'!!هل أنت متاكد أنك تريد تهيئة القاعات , سيؤدي ذلك لحذف كل القاعات من المقررات بالكامل'])
                         @endif
-                        @if(count($rotation->rooms()->toBase()->get()))
+                        @if($has_staff)
                             @if(!$expire_rotation_date)
                             {{-- Added --}}
                                 <a href="{{ route('rotations.edit_initial_members',$rotation->id) }}" class="btn btn-info"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-person-lines-fill" viewBox="0 0 16 16">
@@ -145,144 +145,26 @@
             <div class="mt-2">
                 @include('layouts.partials.messages')
             </div>
-            @if(count($courses_info))
-            <table class="table" class='exam-program'>
-            <thead>
-                <tr>
-                    <td align="center" height="100" width="5%"><br>
-                        <b>Day/Period</b></br>
-                    </td>
-                    <td align="center" height="100" width="19%">
-                        <b>I<br>One Year</b>
-                    </td>
-                    <td align="center" height="100" width="19%">
-                        <b>II<br>Two Year</b>
-                    </td>
-                    <td align="center" height="100" width="19%">
-                        <b>III<br>Three Year</b>
-                    </td>
-                    <td align="center" height="100" width="19%">
-                        <b>IV<br>Fourth Year</b>
-                    </td>
-                    <td align="center" height="100" width="19%" style="position: absolute;padding-top: 43px;">
-                        <b>IIV<br>Fifth Year</b>
-                    </td>
-                </tr>
-            </thead>
-            <tbody>
-                {{-- @dd($courses_info) --}}
-                @foreach($courses_info as $date => $all_years)
-                    <tr>
-                        <td class="date" align="center" height="100">
-                            <b>{{ date('D d-m-Y', strtotime($date)) }}</b>
-                        </td>
-                        @php
-                            $counter_one=0;
-                            $counter_two=0;
-                            $counter_three=0;
-                            $counter_four=0;
-                            $counter_five=0;
-                            $years=[];
-                            foreach($all_years as $year_number => $courses_arrs)
-                                array_push($years, $year_number);
-                        @endphp
-                        @foreach($all_years as $year_number => $courses_numbers_arrs)
-                                @foreach ($courses_numbers_arrs as $id_course => $time)
-                                    @if($year_number==2 && ! $counter_two)
-                                        @if(!in_array(1,$years))
-                                            <td></td>
-                                        @endif
-                                        @php $counter_one++; @endphp
-                                    @elseif($year_number==3 && ! $counter_three)
-                                        @if(!in_array(2,$years))
-                                            @if(!in_array(1,$years))
-                                                <td></td><td></td>
-                                            @else
-                                                <td></td>
-                                            @endif
-                                        @endif
-                                        @php $counter_three++; @endphp
-                                    @elseif($year_number==4 && ! $counter_four)
-                                        @if(!in_array(3,$years))
-                                            @if(!in_array(2,$years))
-                                                @if(!in_array(1,$years))
-                                                    <td></td><td></td><td></td>
-                                                @else
-                                                    <td></td><td></td>
-                                                @endif
-                                            @else
-                                                <td></td>
-                                            @endif
-                                        @else
-                                            {{-- @if(in_array(5,$years))
-                                            <td></td>
-                                            @endif --}}
-                                        @endif
-                                        @php $counter_four++; @endphp
-                                    @elseif($year_number==5 && ! $counter_five)
-                                        @if(!in_array(4,$years))
-                                            @if(!in_array(3,$years))
-                                                @if(!in_array(2,$years))
-                                                    @if(!in_array(1,$years))
-                                                        <td></td><td></td><td></td><td></td>
-                                                    @else
-                                                        <td></td><td></td><td></td>
-                                                    @endif
-                                                @else
-                                                    <td></td><td></td>
-                                                @endif
-                                            @else
-                                                <td></td>
-                                            @endif
-                                        @else
-                                            {{-- @if(in_array(5,$years))
-                                            <td></td>
-                                            @endif --}}
-                                        @endif
-                                        @php $counter_five++; @endphp
-                                    @endif
-                                    @php
-                                    $courseQ= App\Models\Course::where('id',$id_course)->first();
-                                    @endphp
-                                    @if($courseQ)
-                                        @if($year_number===5)
-                                        <td></td>
-                                        @endif
-                                        <td class="course" style="align-items: center;{{($year_number==4||$year_number==5) ?'display: contents;':''}}">
-                                            <h5 class='course-name'>
-                                                @php
-                                                    if($courseQ)
-                                                        echo $courseQ->course_name;
-                                                @endphp
-                                            </h5>
-                                            @if(count($rotation->distributionRoom()->wherePivot('course_id',$courseQ->id)->toBase()->get()))
-                                                <div class="controll">
-                                                    {{-- {{ $year_number }} --}}
-                                                        @if(Auth::user()->temporary_role == "رئيس شعبة الامتحانات" || Auth::user()->temporary_role == "عميد")
-                                                            @if(!$expire_rotation_date)
-                                                                <a href="{{route('rotations.course.edit',['rotation'=>$rotation->id,'course'=>$courseQ->id])}}" class="btn btn-info btn-sm btn-outline-light rounded">Edit</a>
-                                                            @endif
-                                                            @if(!count($rotation->rooms()->toBase()->get()))
-                                                                <a href="#exampleModalToggle{{ $id_course }}" data-bs-toggle="modal"  href="{{route('rotations.course.delete_course_from_program',['rotation'=>$rotation->id,'course'=>$id_course])}}" class="btn btn-danger btn-sm btn-outline-light rounded">حذف</a>
-                                                            @else
-                                                                <a href="{{route('rotations.course.show',['rotation'=>$rotation->id,'course'=>$courseQ->id])}}" class="btn btn-warning btn-sm btn-outline-light rounded">Show</a>
-                                                            @endif
-                                                        @endif
-                                                        <span class="badge bg-secondary m-0">{{gmdate('H:i A',strtotime($time))}}</span>
-                                                </div>
-                                            @else
-                                                <a href="#exampleModalToggle{{ $id_course }}" data-bs-toggle="modal" class="badge bg-danger rounded">حذف</a>
-                                                <span class="badge bg-secondary m-0">{{gmdate('H:i A',strtotime($time))}}</span>
-                                            @endif
-                                            @include('layouts.partials.popUpDelete',['route_info' => ['rotations.course.delete_course_from_program', $rotation->id, $id_course],'description' => "هل أنت متأكد أنك تريد حذف المقرر $courseQ->course_name"])
-                                        </td>
-                                    @endif
-                                @endforeach
-                        @endforeach
-                    </tr>
-                @endforeach
-            </tbody>
-        </table>
+            @if($exams_by_day->isNotEmpty())
+            <table class="table">
+                @include('Rotations.ExamProgram.table_head')
+                <tbody>
+                    @foreach($exams_by_day as $date => $exams_by_year)
+                        <tr>
+                            <td class="date" align="center" height="100">
+                                <b>{{ date('D d-m-Y', strtotime($date)) }}</b>
+                            </td>
+                            @for($year = 1; $year <= 5; $year++)
+                                <td class="course" align="center">
+                                    @foreach($exams_by_year[$year] ?? [] as $course)
+                                        @include('Rotations.ExamProgram.exam')
+                                    @endforeach
+                                </td>
+                            @endfor
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
         @else
             <div class="alert text-black alert-warning text-center mt-5" role="alert">
                 <h3 class="alert-heading">الدورة فارغة من المقررات<h3>

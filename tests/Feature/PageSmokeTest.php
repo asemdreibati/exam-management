@@ -93,6 +93,8 @@ class PageSmokeTest extends TestCase
             ->get(route('users.index'))
             ->assertSee('action="' . route('users.destroy', User::orderBy('id')->first()) . '"', false);
 
+        // An exam can be deleted from the program page until staff are assigned.
+        DB::table('course_room_rotation_user')->delete();
         $this->actingAs($this->admin)
             ->get(route('rotations.program.show', $this->rotation))
             ->assertSee('action="' . route('rotations.course.delete_course_from_program', [$this->rotation, $this->courseId]) . '"', false);

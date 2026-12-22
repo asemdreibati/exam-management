@@ -32,15 +32,8 @@ class CourseRotationUser_ObjectionController extends Controller
      * @return \Illuminate\Http\Response
      */
     public function create(Rotation $rotation,User $user){
-        // $courses=DB::select('select * from courses');
-        // dd($courses);
-        $courses_info=[];
-        foreach($rotation->coursesProgram as $course){
-              $courses_info[$course->pivot->date][$course->studing_year][$course->id]=$course->pivot->time;
-              ksort($courses_info[$course->pivot->date]);
-        }
-        ksort($courses_info);
-        return view('Rotations.Objections.create',compact('courses_info','rotation','user'));
+        $exams_by_day = $rotation->examsByDay();
+        return view('Rotations.Objections.create',compact('exams_by_day','rotation','user'));
     }
 
     /**
@@ -87,18 +80,10 @@ class CourseRotationUser_ObjectionController extends Controller
      * @return \Illuminate\Http\Response
      */
     public function edit(Rotation $rotation,User $user){        
-        //dd($rotation->coursesObjection()->get());
-        $courses_info=[];
-        foreach($rotation->coursesProgram as $course){
-              $courses_info[$course->pivot->date][$course->studing_year][$course->id]=$course->pivot->time;
-              ksort($courses_info[$course->pivot->date]);
-        }
-        ksort($courses_info);
-
+        $exams_by_day = $rotation->examsByDay();
         $courses_objections_ids=Course::with('rotationsObjection')->whereHas('rotationsObjection', function($query) use($rotation,$user){
             $query->where('user_id',$user->id)->where('rotation_id',$rotation->id);})->pluck('id')->toArray();
-        //dd($courses_objections_ids);
-        return view('Rotations.Objections.edit',compact('courses_info','rotation','courses_objections_ids','user'));
+        return view('Rotations.Objections.edit',compact('exams_by_day','rotation','courses_objections_ids','user'));
     }
 
     /**
