@@ -48,6 +48,7 @@ Route::group(['namespace' => 'App\Http\Controllers'], function()
                 Route::group(['middleware' => 'adminAccess'], function() {
                     Route::get('/{user}/edit', 'UsersController@edit')->name('users.edit');
                     Route::patch('/{user}/update', 'UsersController@update')->name('users.update');
+                    Route::patch('/{user}/password', 'UsersController@updatePassword')->name('users.password');
                 });
 
                 Route::group(['middleware' => 'adminOnly'], function() {

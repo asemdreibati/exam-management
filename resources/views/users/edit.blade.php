@@ -46,41 +46,6 @@
                         <span class="text-danger text-left">{{ $errors->first('username') }}</span>
                     @endif
                 </div>
-                @if(Auth::user()->id == $user->id)
-                    <div class="mb-3">
-                        <label for="old_password" class="form-label">كلمة المرور القديمة :</label>
-                        <input 
-                            type="text"
-                            class="form-control"
-                            name="old_password"
-                            placeholder="please enter your old password">
-                        @if ($errors->has('old_password'))
-                            <span class="text-danger text-left">{{ $errors->first('old_password') }}</span>
-                        @endif
-                    </div>
-                    <div class="mb-3">
-                        <label for="new_password" class="form-label">كلمة المرور الجديدة :</label>
-                        <input
-                            type="text"
-                            class="form-control"
-                            name="new_password"
-                            placeholder="please enter your new password">
-                        @if ($errors->has('new_password'))
-                            <span class="text-danger text-left">{{ $errors->first('new_password') }}</span>
-                        @endif
-                    </div>
-                    <div class="mb-3">
-                        <label for="new_password_verification" class="form-label">تأكيد كلمة المرور الجديدة :</label>
-                        <input
-                            type="text"
-                            class="form-control"
-                            name="new_password_verification"
-                            placeholder="reenter your new password">
-                        @if ($errors->has('new_password_verification'))
-                            <span class="text-danger text-left">{{ $errors->first('new_password_verification') }}</span>
-                        @endif
-                    </div>
-                @endif
                 @if((Auth::user()->temporary_role == "رئيس شعبة الامتحانات" || Auth::user()->temporary_role == "عميد"))
                     <div class="mb-3">
                         <label for="role" class="form-label">Role :</label>
@@ -173,8 +138,11 @@
                     </div>
                 @endif
                 <button type="submit" class="btn btn-primary">تعديل</button>
-                <a href="{{ route('users.index') }}" class="btn btn-default">إلغاء</button>
+                <a href="{{ route('users.index') }}" class="btn btn-default">إلغاء</a>
             </form>
+            @if(Auth::user()->is($user))
+                @include('users.password_form')
+            @endif
         </div>
     </div>
 @endsection

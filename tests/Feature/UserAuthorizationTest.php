@@ -62,23 +62,6 @@ class UserAuthorizationTest extends TestCase
         $this->assertFalse(Hash::check('hijacked', $other->fresh()->password));
     }
 
-    public function test_password_change_requires_correct_old_password(): void
-    {
-        $user = $this->makeUser(['password' => 'old-secret']);
-        $payload = [
-            'email' => $user->email,
-            'username' => $user->username,
-            'new_password' => 'new-secret',
-            'new_password_verification' => 'new-secret',
-        ];
-
-        $this->actingAs($user)->patch(route('users.update', $user), $payload + ['old_password' => 'wrong']);
-        $this->assertTrue(Hash::check('old-secret', $user->fresh()->password));
-
-        $this->actingAs($user)->patch(route('users.update', $user), $payload + ['old_password' => 'old-secret']);
-        $this->assertTrue(Hash::check('new-secret', $user->fresh()->password));
-    }
-
     public function test_admin_can_change_another_users_role(): void
     {
         $admin = $this->makeAdmin();

@@ -34,7 +34,6 @@ class UpdateUserRequest extends FormRequest
             //'temporary_role' => 'required',
             'faculty_id' => 'sometimes|required|exists:faculties,id',
             'department_id' => 'nullable|exists:departments,id',
-            //'new_password' =>'min:6'
         ];
     }
 }

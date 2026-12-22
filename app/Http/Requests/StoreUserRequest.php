@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rules\Password;
 
 class StoreUserRequest extends FormRequest
 {
@@ -26,9 +27,15 @@ class StoreUserRequest extends FormRequest
         return [
             'email' => 'required|unique:users,email',/*email:rfc,dns|unique:users*/
             'username' => 'required|unique:users,username',
+            'password' => ['required', Password::defaults()],
             'role' => 'required',
             'faculty_id' => 'required|exists:faculties,id',
             'department_id' => 'nullable|exists:departments,id',
         ];
+    }
+
+    public function messages(): array
+    {
+        return ['password.min' => 'كلمة المرور قصيرة، أدخل :min أحرف على الأقل'];
     }
 }

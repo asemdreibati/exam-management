@@ -8,9 +8,9 @@ use App\Models\Course;
 use App\Models\Department;
 use App\Models\Rotation;
 use Illuminate\Http\Request;
+use App\Http\Requests\PasswordRequest;
 use App\Http\Requests\StoreUserRequest;
 use App\Http\Requests\UpdateUserRequest;
-use Illuminate\Support\Facades\Hash;
 use App\Http\Controllers\MaxMinRoomsCapacity\Stock;
 use Illuminate\Support\LazyCollection;
 use PhpOffice\PhpSpreadsheet\Helper\Size;
@@ -25,7 +25,7 @@ class UsersController extends Controller
 
     /**
      * Fields only admins may set. `property` is mapped separately and
-     * `password` is handled explicitly, so neither is listed here.
+     * `password` has its own form, so neither is listed here.
      */
     private const ADMIN_EDITABLE_FIELDS = [
         'email',
@@ -196,19 +196,6 @@ class UsersController extends Controller
     {
         $wasLastAdmin = $this->isLastAdmin($user);
 
-        if ($request->filled(['old_password', 'new_password', 'new_password_verification'])
-            && $request->user()->is($user)) {
-            if (!Hash::check($request->old_password, $user->password)) {
-                return redirect()->back()
-                    ->withDanger(__('incorrect old password.'));
-            }
-            if ($request->new_password !== $request->new_password_verification) {
-                return redirect()->back()
-                    ->withDanger(__('incorrect verification password.'));
-            }
-            $user->password = $request->new_password;
-        }
-
         $user->fill($request->only(self::SELF_EDITABLE_FIELDS));
 
         if ($request->user()->isAdmin()) {
@@ -224,6 +211,13 @@ class UsersController extends Controller
 
         return redirect()->route('users.index')
         ->withSuccess(__('User updated successfully.'));
+    }
+
+    public function updatePassword(User $user, PasswordRequest $request)
+    {
+        $user->update(['password' => $request->password]);
+
+        return redirect()->route('users.edit', $user)->withSuccess('تم تغيير كلمة المرور.');
     }
 
     /**

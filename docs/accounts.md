@@ -30,6 +30,12 @@ Both limits use the address of the visitor. Behind a reverse proxy or load
 balancer, set its address in `app/Http/Middleware/TrustProxies.php`; otherwise all
 visitors look like one address and share one limit.
 
+## Passwords
+
+- At least 8 characters, wherever one is chosen: a new account, a change, and
+  `php artisan exam:setup` (`Password::defaults()`).
+- Members change their own at the end of their "تعديل" page, with the current one.
+
 ## Tests
 
-`tests/Feature/LoginTest.php` and `tests/Feature/UserAuthorizationTest.php`.
+`LoginTest`, `PasswordTest` and `UserAuthorizationTest` in `tests/Feature`.

@@ -455,3 +455,16 @@ Found by installing the project from scratch on PHP 8.3 and MariaDB. Details in
   setting stored passwords stay as they are.
 - **Operators:** behind a reverse proxy, set its address in `TrustProxies`, or all
   visitors share one limit.
+
+### 2026-12-22: changing a password is checked and says what went wrong
+
+- The password had to be changed inside the profile form. Leaving one of its
+  three fields empty saved the profile, reported success and kept the old
+  password. It has its own form now, below the profile, with an error at the
+  field concerned.
+- New passwords need at least 8 characters, also for accounts an admin creates.
+  Until now one character was enough. Existing passwords keep working.
+- The fields showed the password while typing, and a space at its start or end
+  was removed before saving but not when signing in. Both are fixed.
+- The cancel link of the profile form was not closed, so everything after it
+  would have been part of the link.
