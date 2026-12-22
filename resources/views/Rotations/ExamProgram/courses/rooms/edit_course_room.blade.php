@@ -212,8 +212,7 @@ $remaining_places_in_this_course=$entered_students_number-($occupied_number_of_s
                                 </div>
                             </div>
                             @php $counter=0; @endphp
-                            @foreach(App\Models\User::toBase()->get() as $user)
-                                <?php if($user->id==1) continue; ?>
+                            @foreach($members as $user)
                                     <div id="{{$user->id}}" class="user {{$user->id}} d1 bg-white"" style="display: block;border: 1px solid #d5d5d5;cursor: disabled;
                                     border-radius: 7px;width:32.5%;position:relative;float:right;right:6px;
                                     padding: 20px 20px 20px 0px;margin:5px;height: 100px;

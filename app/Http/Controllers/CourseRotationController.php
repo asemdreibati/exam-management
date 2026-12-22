@@ -7,6 +7,7 @@ use App\Http\Requests\RoomAssignmentRequest;
 use App\Models\Rotation;
 use App\Models\Course;
 use App\Models\Room;
+use App\Models\User;
 use App\Services\Distribution\RoomAssignment;
 use App\Http\Controllers\MaxMinRoomsCapacity\Stock;
 
@@ -41,8 +42,16 @@ class CourseRotationController extends Controller
         list($room_heads_in_current_joining_in_this_rotation_course_room, $secertaries_in_current_joining_in_this_rotation_course_room, $observers_in_current_joining_in_this_rotation_course_room) = Stock::getUsersInSpecificJoiningRoomForRotationCourseRoom($rotation,$course,$specific_room);
         $pure_disabled_users_for_joining_room=array_diff(array_unique($all_disabled_users_in_joining_room),array_merge($room_heads_in_current_joining_in_this_rotation_course_room, $secertaries_in_current_joining_in_this_rotation_course_room, $observers_in_current_joining_in_this_rotation_course_room));
 
+        // The head of the exam division does not invigilate. Whoever is in the room is listed in any case, or saving would remove them.
+        $members = User::whereNull('temporary_role')->orWhere('temporary_role', '<>', 'رئيس شعبة الامتحانات')
+            ->orWhereIn('id', array_merge(
+                $room_heads_in_this_rotation_course_room, $secertaries_in_this_rotation_course_room, $observers_in_this_rotation_course_room,
+                $room_heads_in_current_joining_in_this_rotation_course_room, $secertaries_in_current_joining_in_this_rotation_course_room, $observers_in_current_joining_in_this_rotation_course_room,
+            ))
+            ->orderBy('id')->get();
+
         return view('Rotations.ExamProgram.courses.rooms.edit_course_room',
-            compact('rotation','course','specific_room','date','time','duration',
+            compact('rotation','course','specific_room','date','time','duration','members',
             'courses_common_with_time','common_rooms_ids',
             'accual_common_rooms_for_specific_course','entered_students_number', 
             'occupied_number_of_students_in_this_course',

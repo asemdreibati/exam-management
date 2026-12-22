@@ -84,6 +84,23 @@ class RoomAssignmentTest extends TestCase
         $this->assertSame(['2026 A R2' => '5 students, RoomHead new head'], array_diff_assoc($this->assignments(), $before));
     }
 
+    public function test_the_page_lists_everybody_who_is_in_the_room(): void
+    {
+        $boxes = fn () => preg_match_all('/<input[^>]*name="observers\[(\d+)\]"/', $this->get($this->page('A', 'R1'))->assertOk()->getContent(), $found) ? $found[1] : [];
+        $this->assertEqualsCanonicalizing(array_values($this->members), $boxes());
+
+        // The observer becomes the head of the exam division, who is not on the list otherwise, as the admin above.
+        User::find($this->members['observer'])->update(['temporary_role' => 'رئيس شعبة الامتحانات']);
+        $this->assertEqualsCanonicalizing(array_values($this->members), $boxes());
+        User::find($this->members['elsewhere'])->update(['temporary_role' => 'رئيس شعبة الامتحانات']);
+        $this->assertEqualsCanonicalizing(array_values(array_diff_key($this->members, ['elsewhere' => 1])), $boxes());
+
+        // The first user of an installation can be a member like any other.
+        User::firstOrFail()->update(['temporary_role' => null]);
+        $this->actingAs(User::factory()->admin()->create(['faculty_id' => $this->facultyId]));
+        $this->assertContains((string) User::min('id'), $boxes());
+    }
+
     public static function wrongInput(): array
     {
         return [

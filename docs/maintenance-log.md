@@ -673,3 +673,12 @@ a course that is missing here puts a doctor into the exam of their own course.
   rooms, the page of that room showed no staff for the new exam. Saving the number
   of students there removed the staff of the other exam. The exam now gets the
   members who are in the room, so the page shows them and saving keeps them.
+
+### 2026-12-22: the page of a room lists everybody who is in it
+
+- The page always left out the first user account, on the assumption that it
+  belongs to the head of the exam division. If that person invigilated, they were
+  missing on the page, and saving any change removed them from the room. The page
+  now leaves out whoever is head of the exam division today, unless they are in the
+  room. Existing data: the first user is the head of the division and has never
+  been assigned to a room, so nothing was lost there.
