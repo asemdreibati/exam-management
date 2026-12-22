@@ -38,7 +38,7 @@ days) is affected.
    2026-12-22: one rule for "at the same time", using the duration of both exams.
 8. **Replacing a member is not checked.** The room page accepts someone who is
    on duty elsewhere at that time, who objected to the exam, who teaches it, or
-   whose account is deactivated.
+   who is switched off for invigilation (`is_active`).
 9. ~~**The distribution of students can wipe the staff.**~~ Fixed 2026-12-22: it
    is refused, like resetting the rooms, while staff are assigned.
 10. ~~**The course page shows the date of another rotation.**~~ Fixed 2026-12-22.

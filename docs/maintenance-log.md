@@ -494,3 +494,10 @@ Found by installing the project from scratch on PHP 8.3 and MariaDB. Details in
   protection against that (CSRF), and opening the address does nothing.
 - The three confirmation dialogs were copies of each other and are one now,
   `layouts/partials/popUpReset.blade.php`. No visible change.
+
+### 2026-12-22: what an inactive member can do
+
+- The docs called `users.is_active` a deactivated account. It only says whether a
+  member takes part in invigilation; an inactive member is meant to sign in and is
+  told so on the home page. Corrected in [distribution.md](distribution.md) and
+  [known-issues.md](known-issues.md); explained in [accounts.md](accounts.md).
