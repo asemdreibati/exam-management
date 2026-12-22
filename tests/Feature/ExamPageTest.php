@@ -58,6 +58,22 @@ class ExamPageTest extends TestCase
             ->assertDontSee('Room of the other rotation');
     }
 
+    public function test_staff_can_be_replaced_until_the_end_of_the_last_day(): void
+    {
+        $rotation = $this->rotationWithExam('January', '2027-12-31', '09:00:00');
+        $this->room('R1', $rotation, auth()->id());
+        $editRoom = route('rotations.get_room_for_course', [$rotation->id, $this->courseId, DB::table('rooms')->value('id')]);
+        $editExam = route('rotations.course.edit', [$rotation->id, $this->courseId]);
+
+        $this->travelTo('2027-12-31 23:00');
+        $this->get("/rotations/$rotation->id/course/$this->courseId/show")->assertSee($editRoom, false);
+        $this->get("/rotations/$rotation->id/show")->assertSee($editExam, false);
+
+        $this->travelTo('2028-01-01 00:30');
+        $this->get("/rotations/$rotation->id/course/$this->courseId/show")->assertOk()->assertDontSee($editRoom, false);
+        $this->get("/rotations/$rotation->id/show")->assertOk()->assertDontSee($editExam, false);
+    }
+
     private function rotationWithExam(string $name, string $date, string $time): Rotation
     {
         $rotation = Rotation::create(['name' => $name, 'year' => 2027, 'start_date' => '2027-01-01', 'end_date' => '2027-12-31', 'faculty_id' => $this->facultyId]);

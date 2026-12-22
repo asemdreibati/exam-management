@@ -140,17 +140,10 @@ class CourseRotationController extends Controller
 
     public function show(Rotation $rotation, Course $course)
     {
-        //disabled some of things when the rotation is expired
-        $today_date = date("Y-m-d");
-        $rotation_end_date = $rotation->end_date; //from database
-        $today_time = strtotime($today_date);
-        $rotation_end_time = strtotime($rotation_end_date);
-        $expire_rotation_date=false;
-        if ($rotation_end_time <= $today_time)
-            $expire_rotation_date=true;
-
         // The course as part of this rotation, with the date and time of this exam.
         $course = $rotation->coursesProgram()->findOrFail($course->id);
+
+        $expire_rotation_date = $rotation->isOver();
 
         return view('Rotations.ExamProgram.courses.show',compact('course','rotation','expire_rotation_date'));
     }

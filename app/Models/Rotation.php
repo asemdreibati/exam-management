@@ -23,6 +23,14 @@ class Rotation extends Model
 
 
 
+    /**
+     * Whether its last day has passed. Assignments can be changed until then.
+     */
+    public function isOver(): bool
+    {
+        return $this->end_date < today()->toDateString();
+    }
+
     //program1
         public function coursesProgram(){
             return $this->belongsToMany('App\Models\Course','course_rotation')->withPivot('course_id','rotation_id','date','time','students_number','duration');

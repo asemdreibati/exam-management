@@ -425,3 +425,9 @@ Found by installing the project from scratch on PHP 8.3 and MariaDB. Details in
   unstaffed one and assign somebody.
 - A course that is not in the rotation gives a 404 instead of a page with
   another rotation's data.
+
+### 2026-12-22: assignments can be changed on the last day of a rotation
+
+- The edit and reset buttons disappeared on the morning of the last exam day, so
+  an observer who fell ill that day could not be replaced. A rotation now counts
+  as over from the day after its end date.
