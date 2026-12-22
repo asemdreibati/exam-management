@@ -1,8 +1,10 @@
 # Upgrade to Laravel 12
 
 The application moved from Laravel 8 (out of support, 78 security advisories
-reported by `composer audit`) to **Laravel 12.69** on 2026-10-04.
-`composer audit` now reports no advisories.
+reported by `composer audit`) to **Laravel 12.69** on 2026-10-04, and to
+**12.77** on 2026-12-22 (see [Corrections](#corrections-2026-12-22)).
+`composer audit` reported no advisories on 2026-12-22. New ones are published
+all the time, so run it again before every deployment.
 
 The application keeps its existing structure (`app/Http/Kernel.php`,
 `app/Console/Kernel.php`, the providers listed in `config/app.php`). Laravel 12
@@ -10,7 +12,12 @@ still supports that structure, so the newer, slimmer skeleton was not adopted.
 
 ## Requirements
 
-- **PHP 8.2 or newer** (was 8.1). Tested on PHP 8.4.
+- **PHP 8.2 or newer** (was 8.1). `composer.json` sets `config.platform.php` to
+  8.2.0, so dependencies are always resolved for 8.2 whatever PHP version runs
+  `composer update`. Keep that setting in step with `require.php`.
+  - PHP 8.3: the full test suite passes with the current lock file.
+  - PHP 8.2: the dependencies resolve, every application file parses and the
+    application boots; the full suite has not been run on it.
 - The same PHP extensions as before, plus those Laravel 12 requires
   (`ctype`, `filter`, `hash`, `mbstring`, `openssl`, `session`, `tokenizer`).
 
@@ -52,10 +59,13 @@ still supports that structure, so the newer, slimmer skeleton was not adopted.
   attributes; `phpunit.xml` uses `<source>` instead of `<coverage>`; the user
   factory hashes its default password once with `Hash::make`.
 
-Behaviour is unchanged: all 304 tests pass, including the 226 recorded
-distribution scenarios and a smoke test that renders every page.
+Behaviour is unchanged: all tests pass, including the 226 recorded
+distribution scenarios and a smoke test that renders the pages.
 
 ## Deploying
+
+These steps were rehearsed on 2026-12-22 in a clean copy with PHP 8.3 and
+MariaDB 10.11 (`--no-dev`, `APP_DEBUG=false`, cached config, routes and views).
 
 1. Make sure the server runs **PHP 8.2+**.
 2. Deploy the code, then:
@@ -71,3 +81,25 @@ distribution scenarios and a smoke test that renders every page.
 
 Rollback: redeploy the previous commit and run `composer install` again. There
 are no database changes to undo.
+
+## Corrections (2026-12-22)
+
+Installing the project on PHP 8.3 showed that the October upgrade did not
+deliver what this page said:
+
+- **It needed PHP 8.4.1, not 8.2.** `composer update` had run on PHP 8.4, so the
+  lock file held seven packages that refuse PHP 8.2 (six Symfony 8.1 packages
+  that need 8.4.1, and `maennchen/zipstream-php` 3.2.2 that needs 8.3).
+  `composer install` failed on PHP 8.2 and 8.3. Pinning the platform to 8.2.0
+  and updating within the existing version constraints fixed it.
+- **"No advisories" had expired.** By December, `composer audit` listed 86
+  advisories in 14 of the locked packages (13 rated high). The same update
+  brings it back to none.
+- **The rooms page still crashed on Linux.** `RoomsController` imported
+  `App\Models\room`. The smoke test did not notice, because earlier code in the
+  same process had already loaded the class under its real name.
+  `ClassNameCaseTest` now checks the spelling of every reference to an
+  application class.
+
+If you deployed the October version on PHP 8.4.1 or newer it works, but update
+to get the security fixes. No database changes.

@@ -221,3 +221,25 @@ On PHP 8.4, Laravel 8 prints deprecation notices; they don't affect the results.
   `RotationsController`, matching their filenames. Composer's optimized
   autoloader skipped them with a PSR-4 warning; they only loaded because PHP
   class names are case-insensitive. No visible change.
+
+### 2026-12-22: corrections to the Laravel 12 upgrade
+
+Found by installing the project from scratch on PHP 8.3 and MariaDB. Details in
+[upgrade-laravel-12.md](upgrade-laravel-12.md#corrections-2026-12-22).
+
+- **The project could not be installed on PHP 8.2 or 8.3**, although the docs
+  said 8.2+. The lock file had been resolved on PHP 8.4 and held seven packages
+  that need a newer PHP. `composer.json` now sets `config.platform.php` to 8.2.0
+  and the lock file is updated within the same version constraints
+  (Laravel 12.69 → 12.77).
+- **Security updates.** `composer audit` listed 86 advisories published since
+  October in 14 packages; after the update it lists none.
+- **The rooms page crashed on Linux** ("class App\Models\room not found"): one
+  import had the wrong letter case. The page smoke test had missed it, so
+  `ClassNameCaseTest` now checks the spelling of every reference to an
+  application class.
+- Checked: the full test suite on PHP 8.3; the documented production deployment
+  in a clean copy on MariaDB 10.11; on PHP 8.2, that every application file
+  parses and the application boots (the suite itself was not run on 8.2).
+- **Operators:** run `composer install` and `php artisan optimize:clear`. No
+  database changes.
