@@ -8,14 +8,18 @@ use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithBackgroundColor;
+use Maatwebsite\Excel\Concerns\WithCustomValueBinder;
 use Maatwebsite\Excel\Concerns\WithStyles;
+use Maatwebsite\Excel\DefaultValueBinder;
+use PhpOffice\PhpSpreadsheet\Cell\Cell;
+use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
 /**
  * Every room of every exam with its staff, in the order the exams are held.
  * Each exam has two header rows, then one row per room.
  */
-class ObservationsExport implements FromCollection, ShouldAutoSize, WithBackgroundColor, WithStyles
+class ObservationsExport extends DefaultValueBinder implements FromCollection, ShouldAutoSize, WithBackgroundColor, WithCustomValueBinder, WithStyles
 {
     public function __construct(private readonly Rotation $rotation)
     {
@@ -85,6 +89,21 @@ class ObservationsExport implements FromCollection, ShouldAutoSize, WithBackgrou
     private function names(array $staff, object $room, string $role): string
     {
         return implode(' - ', $staff["$room->course_id-$room->room_id-$role"] ?? []);
+    }
+
+    /**
+     * Members choose their own user name. Text starting with "=" stays text, so
+     * that opening the file never runs it as a formula.
+     */
+    public function bindValue(Cell $cell, $value): bool
+    {
+        if (is_string($value) && str_starts_with($value, '=')) {
+            $cell->setValueExplicit($value, DataType::TYPE_STRING);
+
+            return true;
+        }
+
+        return parent::bindValue($cell, $value);
     }
 
     public function backgroundColor(): string

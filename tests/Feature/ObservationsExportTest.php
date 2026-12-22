@@ -6,6 +6,9 @@ use App\Exports\ObservationsExport;
 use App\Models\Rotation;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Maatwebsite\Excel\Facades\Excel;
+use PhpOffice\PhpSpreadsheet\Cell\DataType;
+use PhpOffice\PhpSpreadsheet\IOFactory;
 use Tests\Support\DistributionScenario;
 use Tests\TestCase;
 
@@ -51,6 +54,22 @@ class ObservationsExportTest extends TestCase
 
         $this->assertGreaterThan(400, $rows->count());
         $this->assertCount(2, DB::getQueryLog());
+    }
+
+    public function test_a_name_is_never_run_as_a_formula(): void
+    {
+        $scenario = (new DistributionScenario())->course('Algebra', '2024-01-10', '09:00:00', ['=1+1'])->member('=2+2', 5);
+        $rotation = $scenario->build();
+        $this->assign($scenario, $rotation, 'Algebra', '=1+1', ['=2+2' => 'Observer']);
+
+        $file = tempnam(sys_get_temp_dir(), 'export');
+        file_put_contents($file, Excel::raw(new ObservationsExport($rotation), \Maatwebsite\Excel\Excel::XLSX));
+        $sheet = IOFactory::load($file, 0, [IOFactory::READER_XLSX])->getActiveSheet();
+        unlink($file);
+
+        $this->assertSame([DataType::TYPE_NUMERIC, 30], [$sheet->getCell('A3')->getDataType(), $sheet->getCell('A3')->getValue()]);
+        $this->assertSame([DataType::TYPE_STRING, '=2+2'], [$sheet->getCell('B3')->getDataType(), $sheet->getCell('B3')->getValue()]);
+        $this->assertSame([DataType::TYPE_STRING, '=1+1'], [$sheet->getCell('E3')->getDataType(), $sheet->getCell('E3')->getValue()]);
     }
 
     private function assign(DistributionScenario $scenario, Rotation $rotation, string $course, string $room, array $roles): void

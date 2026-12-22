@@ -395,3 +395,9 @@ Found by installing the project from scratch on PHP 8.3 and MariaDB. Details in
   can come in another order; they are now always in course order.
 - Removed an unfinished export of a single day: no route led to it and its class
   does not exist.
+
+### 2026-12-22: names in the Excel file cannot run as formulas
+
+- Members can change their own user name, and a name such as `=HYPERLINK(…)` was
+  written to the observations file as a formula, which Excel runs on the
+  computer of the admin who opens it. Text starting with `=` now stays text.
