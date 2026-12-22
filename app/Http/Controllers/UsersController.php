@@ -83,14 +83,14 @@ class UsersController extends Controller
     public function isActive(Request $request, User $user){
         $latest_rotation=Rotation::latest()->first();
         if($user->is_active == true){
-            $latest_rotation->initial_members()->wherePivot('user_id',$user->id)->detach();//clear the user for the members list
+            $latest_rotation?->initial_members()->wherePivot('user_id',$user->id)->detach();//clear the user for the members list
             $user->is_active = 0;
             $user->save();
             return redirect()->route('users.index')
             ->withSuccess($user->username.' not active now.');
         }else {
             if($user->role==="دكتور")
-                $latest_rotation->initial_members()->attach($user->id,['options'=> '{"1":"on"}']);
+                $latest_rotation?->initial_members()->attach($user->id,['options'=> '{"1":"on"}']);
             $user->is_active = 1;
             $user->save();
             return redirect()->route('users.index')
@@ -144,19 +144,13 @@ class UsersController extends Controller
     public function profile(User $user)
     {
         list($all_rotations_table, $observations_number_in_latest_rotation)=Stock::calcInfoForEachRotationForSpecificuser($user);
-        //dd($all_rotations_table, $observations_number_in_latest_rotation);
-        if(array_key_exists(Rotation::latest()->toBase()->get()[0]->id,$all_rotations_table))
-            return view('users.profile', [
-                'user' => $user,
-                'rotations_in_lastet_rotation_table' => $all_rotations_table[Rotation::latest()->toBase()->get()[0]->id],
-                'observations_number_in_latest_rotation' => $observations_number_in_latest_rotation
-            ]);
-        else
-            return view('users.profile', [
-                'user' => $user,
-                'rotations_in_lastet_rotation_table' => [],
-                'observations_number_in_latest_rotation' => $observations_number_in_latest_rotation
-            ]);
+        $latest_rotation=Rotation::latest()->first();
+
+        return view('users.profile', [
+            'user' => $user,
+            'rotations_in_lastet_rotation_table' => $latest_rotation ? ($all_rotations_table[$latest_rotation->id] ?? []) : [],
+            'observations_number_in_latest_rotation' => $observations_number_in_latest_rotation
+        ]);
     }
     public function observations(User $user)
     {

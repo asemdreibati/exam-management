@@ -160,14 +160,14 @@
                     @else
                         @foreach($users as $user)
                         @php
-                                $room_heads=$latest_rotation->initial_members()->wherePivot('options','{"1":"on"}')->
+                                $room_heads=$latest_rotation?->initial_members()->wherePivot('options','{"1":"on"}')->
                                                         orWherePivot('options','{"1":"on","2":"on"}')->
                                                         wherePivot('rotation_id',$latest_rotation->id)->
-                                                        toBase()->get()->pluck('id')->toarray();
-                                $secertaries=$latest_rotation->initial_members()->wherePivot('options','{"2":"on"}')->
+                                                        toBase()->get()->pluck('id')->toarray() ?? [];
+                                $secertaries=$latest_rotation?->initial_members()->wherePivot('options','{"2":"on"}')->
                                                                                 orWherePivot('options','{"1":"on","2":"on"}')->
                                                                                 wherePivot('rotation_id',$latest_rotation->id)->
-                                                                                toBase()->get()->pluck('id')->toarray();
+                                                                                toBase()->get()->pluck('id')->toarray() ?? [];
                                 $observers=array_merge(array_unique(array_merge(
                                     App\Models\User::where('is_active',1)->where('temporary_role')->whereNotIn('id',$room_heads)->toBase()->get()->pluck('id')->toarray()
                                     ,App\Models\User::whereIn('id',$secertaries)->whereNotIn('id',$room_heads)->toBase()->get()->pluck('id')->toarray()
@@ -239,8 +239,8 @@
                                 <td><span class="badge bg-dark">{{ $roles}}</span></td>
                                 @php
                                     $num_observatios_current_user=App\Http\Controllers\MaxMinRoomsCapacity\Stock::calcInfoForEachRotationForSpecificuser($user)[1];
-                                    $num_objections_current_user=count($user->rotationsObjection()->where('id',$latest_rotation->id)->toBase()->get());
-                                    $is_runned_algorithm=(bool)count($latest_rotation->users);
+                                    $num_objections_current_user=$latest_rotation ? count($user->rotationsObjection()->where('id',$latest_rotation->id)->toBase()->get()) : 0;
+                                    $is_runned_algorithm=$latest_rotation && count($latest_rotation->users);
                                 @endphp
                                 <td>
                                     <div class="btn-group-vertical" class="dropdown-menu" aria-labelledby="btnGroupDrop1" style="font-size: 1px; width:100%;padding-right: 4px;">
@@ -261,7 +261,7 @@
                                         @if((Auth::user()->temporary_role == "رئيس شعبة الامتحانات" || Auth::user()->temporary_role == "عميد"))
 
                                         {{-- here --}}
-                                                @if($user->is_active && $user->number_of_observation && !$user->temporary_role )
+                                                @if($latest_rotation && $user->is_active && $user->number_of_observation && !$user->temporary_role )
                                                     @if($num_objections_current_user)
                                                             <a href="{{ route('objections.user.index', ['user'=>$user->id]) }}" class="position-relative btn btn-sm me-2 btn-secondary">
                                                                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-person-fill-down" style=" float:left;" viewBox="0 0 16 16">

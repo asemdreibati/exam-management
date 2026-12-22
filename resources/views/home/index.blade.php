@@ -22,7 +22,15 @@
 
 
         @endphp
-        @if(! auth()->user()->is_active && auth()->user()->number_of_observation == 0)
+        @if(!$latest_rotation)
+            <div class="container alert text-black alert-warning" role="alert" style="margin-top: 20px;direction: rtl;">
+                <p class="lead">لا توجد دورة امتحانية بعد</p>
+                @if(auth()->user()->isAdmin())
+                    <hr>
+                    <p class="mb-0 lead">ابدأ بإضافة <a href="{{ route('rooms.index') }}">القاعات</a> و<a href="{{ route('courses.index') }}">المقررات</a> ثم <a href="{{ route('rotations.create') }}">أنشئ دورة امتحانية</a></p>
+                @endif
+            </div>
+        @elseif(! auth()->user()->is_active && auth()->user()->number_of_observation == 0)
             @if(!auth()->user()->temporary_role)
                     <p class="mb-0 lead"> انت غير مفعل في الدورة الأخيرة /{{ $latest_rotation->name }} / {{ $latest_rotation->year }}</p>
                 @else
@@ -135,7 +143,7 @@
                         </div>
 
 
-                        <div class="col-{{ ($total_num_observations=count($latest_rotation->users()->toBase()->get()))==0?'12':'6' }} g-2">
+                        <div class="col-{{ ($total_num_observations=$latest_rotation?->users()->toBase()->count() ?? 0)==0?'12':'6' }} g-2">
                             <div class="row p-3 border bg-light fs-1 blockquote text-center">
                                 <h2>عدد المستخدمين</h2>
                                 @if($count_disabled_users=count(App\Models\User::where('is_active',0)->toBase()->pluck('id')))
@@ -161,7 +169,7 @@
                 </div>
             </div>
             {{-- Warning Section lack of Members start --}}
-            @if(count($latest_rotation->users()->toBase()->get()))
+            @if($total_num_observations)
                 @foreach ($courses_rooms_roles as $course_name => $course_rooms_roles)
                         <div class="d-grid gap-2 mb-2">
                                 <div class="container alert alert-warning alert-dismissible fade show" role="alert" style="direction: rtl">

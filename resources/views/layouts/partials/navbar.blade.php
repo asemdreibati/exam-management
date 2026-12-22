@@ -37,7 +37,8 @@
               @auth
               @php $latest_rotation=App\Models\Rotation::latest()->first();
                   $current_user_id = Auth::user()->id;
-                  $num_of_my_courses_objections=Auth::user()->rotationsObjection()->where('id',$latest_rotation->id)->toBase()->get();
+                  // A new installation has no rotation yet, so links to its pages are left out.
+                  $num_of_my_courses_objections=$latest_rotation ? Auth::user()->rotationsObjection()->where('id',$latest_rotation->id)->toBase()->get() : [];
 
                   list($all_rotations_table, $observations_number_in_latest_rotation)=App\Http\Controllers\MaxMinRoomsCapacity\Stock::calcInfoForEachRotationForSpecificuser(auth()->user());
               @endphp
@@ -45,7 +46,7 @@
               @if(Auth::user()->temporary_role == "رئيس شعبة الامتحانات" || Auth::user()->temporary_role == "عميد")
                       <li class="{{ preg_match("*rooms*", URL::full()) ? 'Active':''}}"><a href="{{ route('rooms.index') }}" class="nav-link px-2 text-white">القاعات</a></li>
                       <li class="{{ !str_ends_with(URL::full(),"create_user_courses") && !str_ends_with(URL::full(),"edit_user_courses") && preg_match("*courses*", URL::full()) ? 'Active':''}}"><a href="{{ route('courses.index') }}" class="nav-link px-2 text-white">المقررات</a></li>{{-- conditions orchestrated is important --}}
-                      @if((preg_match("*rotations*",URL::full()) && preg_match("*course*",URL::full()) && preg_match("*edit*",URL::full())) {{-- rotations/*/course/*/edit --}}
+                      @if($latest_rotation && ((preg_match("*rotations*",URL::full()) && preg_match("*course*",URL::full()) && preg_match("*edit*",URL::full())) {{-- rotations/*/course/*/edit --}}
                       || (preg_match("*rotations*",URL::full()) && preg_match("*course*",URL::full()) && preg_match("*room*",URL::full()))
                       || (!str_contains(URL::full(),"observations") && (
                                             (preg_match("*rotations*", URL::full()) && (str_ends_with(URL::full(),"objections/create") || str_ends_with(URL::full(),"objections/edit"))) 
@@ -53,7 +54,7 @@
                                             ( str_contains(URL::full(),"objections/user") && str_ends_with(URL::full(),"index") )
                       )
                       )
-                      ||(str_contains(URL::full(),"observations")))
+                      ||(str_contains(URL::full(),"observations"))))
                         <li>
                           <a href="{{ route('rotations.program.show',$latest_rotation->id) }}" class="nav-link px-2 text-white"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-calendar3" viewBox="0 0 16 16">
                           <path d="M14 0H2a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2zM1 3.857C1 3.384 1.448 3 2 3h12c.552 0 1 .384 1 .857v10.286c0 .473-.448.857-1 .857H2c-.552 0-1-.384-1-.857V3.857z"/>
@@ -71,7 +72,7 @@
                           list($all_rotations_table, $observations_number_in_latest_rotation)=App\Http\Controllers\MaxMinRoomsCapacity\Stock::calcInfoForEachRotationForSpecificuser(Auth::user());
                       @endphp
                       {{-- <li class="{{ (!str_contains(URL::full(),"observations") && preg_match("*rotations*", URL::full()) && str_ends_with(URL::full(),"show")) ? 'Active':''}}"><a href="{{ route('rotations.program.show',[$latest_rotation->id]) }}" class="nav-link px-2 text-white">البرنامج الامتحاني</a></li> --}}
-                      @if((auth()->user()->is_active && auth()->user()->number_of_observation /*&& $is_find_in_names_list_in_latest_rotation*/))
+                      @if($latest_rotation && auth()->user()->is_active && auth()->user()->number_of_observation /*&& $is_find_in_names_list_in_latest_rotation*/)
                           @if(count($latest_rotation->users()->toBase()->get()))
                             <li class="{{ (str_contains(URL::full(),"objections")) ? 'Active':''}}">
                               <a href="{{ route('objections.user.show',[$latest_rotation->id,Auth::user()->id]) }}" class="nav-link px-2 text-white">إعتراضاتي</a>

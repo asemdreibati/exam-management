@@ -16,11 +16,9 @@ days) is affected.
 
 ### Blocks normal work
 
-1. **A new installation cannot be used.** The seeders are empty and no page
-   creates a first admin or a faculty. With an admin inserted by hand, every
-   page still fails until a rotation exists, including the page that creates
-   one, because the layout reads the latest rotation. Deleting the only rotation
-   causes the same.
+1. **A new installation has no first admin.** The seeders are empty and no page
+   creates an admin or a faculty, so both have to be inserted in the database by
+   hand. (Pages failing until a rotation exists: fixed 2026-12-22.)
 2. **A session may be refused or get the wrong year.** A new rotation always
    gets the current calendar year, and each of the three fixed names can be used
    once a year. When January's session is created in December, it is refused if

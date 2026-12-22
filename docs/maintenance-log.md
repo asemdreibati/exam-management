@@ -281,3 +281,13 @@ Found by installing the project from scratch on PHP 8.3 and MariaDB. Details in
 - Test coverage of `app/`, without the snapshot scenarios: 63% of lines overall,
   93% of the distribution engine, 49% of the controllers.
 
+
+### 2026-12-22: pages work without a rotation
+
+- Every page failed until a rotation existed, including the page that creates
+  one, because the menu read the latest rotation without checking for it.
+  Deleting the only rotation had the same effect. The menu, home page, user list
+  and profile now work without one, and an admin's home page says what to do
+  first: add rooms and courses, then a rotation.
+- `NoRotationYetTest` opens every page that does not belong to a rotation, as an
+  admin and as a member, with no rotation in the database.
