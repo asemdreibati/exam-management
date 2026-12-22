@@ -8,6 +8,7 @@ use App\Services\Distribution\DistributionWriter;
 use App\Services\Distribution\MembersDistributor;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Tests\Support\DistributionScenario;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
@@ -127,16 +128,33 @@ class PageSmokeTest extends TestCase
 
     public function test_existing_password_hash_keeps_working_after_login_and_save(): void
     {
-        // Production hashes were made by the old mutator: bcrypt with cost 10.
+        // Production hashes were made by the old mutator: bcrypt with cost 10,
+        // the cost that config/hashing.php uses outside the tests.
         $legacyHash = password_hash('secret-pass', PASSWORD_BCRYPT, ['cost' => 10]);
         $user = User::factory()->create(['faculty_id' => $this->rotation->faculty_id]);
         DB::table('users')->where('id', $user->id)->update(['password' => $legacyHash]);
+        Hash::setRounds(10);
 
         $this->post(route('login.perform'), ['username' => $user->username, 'password' => 'secret-pass'])->assertRedirect();
         $this->assertAuthenticatedAs($user);
 
         $user->refresh()->update(['city' => 'جبلة']);
         $this->assertSame($legacyHash, $user->fresh()->password);
+    }
+
+    public function test_a_password_keeps_working_when_the_hash_cost_changes(): void
+    {
+        $user = User::factory()->create(['faculty_id' => $this->rotation->faculty_id, 'password' => 'secret-pass']);
+        $oldHash = $user->password;
+        Hash::setRounds(5);
+
+        // The first login stores a new hash; the second one uses it.
+        foreach ([1, 2] as $login) {
+            $this->post(route('login.perform'), ['username' => $user->username, 'password' => 'secret-pass']);
+            $this->assertAuthenticatedAs($user);
+            auth()->logout();
+            $this->assertNotSame($oldHash, $user->fresh()->password);
+        }
     }
 
     public function test_wrong_password_is_rejected(): void

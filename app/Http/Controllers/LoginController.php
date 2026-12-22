@@ -2,15 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Http\Requests\LoginRequest;
-use Illuminate\Support\Facades\Auth;
-use App\Services\Login\RememberMeExpiration;
-//use Illuminate\Support\Facades\Hash;
+
 class LoginController extends Controller
 {
-    use RememberMeExpiration;
-
     /**
      * Display login page.
      *
@@ -30,35 +25,8 @@ class LoginController extends Controller
      */
     public function login(LoginRequest $request)
     {
-        $credentials = $request->getCredentials();
-           if(!Auth::validate($credentials)):
-               //dd(99);
-               //abort(403);
-               return redirect()->to('login')
-                   ->withErrors(trans('auth.failed'));
-           endif;
-           //dd(100);
-         $user = Auth::getProvider()->retrieveByCredentials($credentials);
-         Auth::login($user, $request->get('remember'));
+        $request->authenticate();
 
-         if($request->get('remember')):
-             $this->setRememberMeExpiration($user);
-         endif;
-
-         return $this->authenticated($request, $user);
-
-    }
-
-    /**
-     * Handle response after user authenticated
-     *
-     * @param Request $request
-     * @param Auth $user
-     *
-     * @return \Illuminate\Http\Response
-     */
-    protected function authenticated(Request $request, $user)
-    {
         return redirect()->intended();
     }
 }

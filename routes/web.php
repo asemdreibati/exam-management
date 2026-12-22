@@ -24,7 +24,8 @@ Route::group(['namespace' => 'App\Http\Controllers'], function()
          * Login Routes
          */
         Route::get('/login', 'LoginController@show')->name('login.show');
-        Route::post('/login', 'LoginController@login')->name('login.perform');
+        // The limit per address is on top of the one per account in LoginRequest.
+        Route::post('/login', 'LoginController@login')->name('login.perform')->middleware('throttle:60,1');
 
     });
 

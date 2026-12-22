@@ -438,3 +438,20 @@ Found by installing the project from scratch on PHP 8.3 and MariaDB. Details in
   showed that some students have no seat. The program page now shows admins
   "طلاب بلا مقعد" with the number next to each such exam, until there are enough
   seats. It also covers rooms changed by hand afterwards.
+
+### 2026-12-22: limit on failed logins, and a reason on the form
+
+- Passwords could be guessed without any limit: 100 wrong ones in 22 seconds were
+  all accepted for checking. Five failures in a minute now block that account for
+  the rest of the minute, for the address they came from. One address can send
+  the form 60 times a minute. See [accounts.md](accounts.md).
+- A wrong password returned an empty form without a word. The form now says why
+  and keeps the username.
+- "Remember me" (its checkbox is commented out) wrote a cookie that Laravel could
+  not read. The helper is replaced by Laravel's own setting, 30 days as before,
+  in `config/auth.php`.
+- Signing in now goes through Laravel's own `Auth::attempt`. If `BCRYPT_ROUNDS`
+  is ever changed, each password is re-hashed at the next login; with the present
+  setting stored passwords stay as they are.
+- **Operators:** behind a reverse proxy, set its address in `TrustProxies`, or all
+  visitors share one limit.
