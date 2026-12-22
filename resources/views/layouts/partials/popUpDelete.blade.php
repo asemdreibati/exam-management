@@ -1,4 +1,4 @@
-<div class="modal fade" id="exampleModalToggle{{ isset($route_info[2])?$route_info[2]:$route_info[1] }}" aria-hidden="true" aria-labelledby="exampleModalToggleLabel" tabindex="-1">
+<div class="modal fade" id="{{ $dialog_id ?? 'exampleModalToggle'.($route_info[2] ?? $route_info[1]) }}" aria-hidden="true" aria-labelledby="exampleModalToggleLabel" tabindex="-1">
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content">
         {{-- @dd($route_info) --}}

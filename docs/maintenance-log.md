@@ -569,3 +569,13 @@ Found by installing the project from scratch on PHP 8.3 and MariaDB. Details in
   keep their default; every form asks for the city anyway.
 - The dialog with the names of all members was titled with one particular faculty.
   It shows the faculty of the installation.
+
+### 2026-12-22: the delete button of the members table works
+
+- The button "حذف" in the table of the members page only darkened the page. The
+  page contains a second dialog for the same member, in the list of all names, and
+  the browser opened that one inside its closed parent. The dialogs of the list
+  have names of their own now, so members can be deleted from both places. The
+  original code had the same fault.
+- With an odd number of members, the list of names showed one of them twice.
+- A test checks on every page that each button opens exactly one dialog.

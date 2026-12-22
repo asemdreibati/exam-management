@@ -91,6 +91,26 @@ class PageSmokeTest extends TestCase
             ->assertDontSee('remember_token', false);
     }
 
+    #[DataProvider('pages')]
+    public function test_every_dialog_button_opens_its_own_dialog(string $route, array $parameters): void
+    {
+        $page = new \DOMDocument();
+        @$page->loadHTML($this->actingAs($this->admin)->get(route($route, $this->resolve($parameters)))->getContent());
+        $xpath = new \DOMXPath($page);
+
+        $wrong = [];
+        foreach ($xpath->query('//*[@data-bs-toggle="modal"]') as $button) {
+            $id = ltrim($button->getAttribute('data-bs-target') ?: $button->getAttribute('href'), '#');
+            $dialogs = $xpath->query("//*[@id='$id']")->length;
+            // The browser opens the first element with the id, whatever the button is next to.
+            if ($dialogs !== 1) {
+                $wrong[$id] = "$id: $dialogs dialogs";
+            }
+        }
+
+        $this->assertSame([], $wrong);
+    }
+
     public function test_delete_buttons_post_to_the_delete_routes(): void
     {
         $this->actingAs($this->admin)

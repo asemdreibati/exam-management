@@ -40,21 +40,41 @@ class UsersListTest extends TestCase
         ], $this->rolesInTheList([$head, $secretary, $both, $observer, $inactive]));
     }
 
+    public function test_the_dialog_with_all_names_has_every_member_once(): void
+    {
+        $facultyId = DB::table('faculties')->insertGetId(['name' => 'Faculty']);
+        $admin = User::factory()->admin()->create(['faculty_id' => $facultyId]);
+        User::factory()->count(12)->create(['faculty_id' => $facultyId]);
+
+        $names = [];
+        foreach ($this->actingAs($admin)->usersPage()->query("//div[@id='usersList']//div[@class='user']") as $member) {
+            $names[] = trim($member->textContent);
+        }
+
+        $this->assertSame(User::orderBy('id')->pluck('username')->all(), $names);
+    }
+
     /**
      * @param User[] $users
      * @return array<int, string>
      */
     private function rolesInTheList(array $users): array
     {
-        $document = new DOMDocument();
-        @$document->loadHTML('<?xml encoding="UTF-8">'.$this->get('/users')->assertOk()->getContent());
-        $xpath = new DOMXPath($document);
+        $page = $this->usersPage();
 
         $roles = [];
         foreach ($users as $user) {
-            $roles[$user->id] = trim($xpath->query("//tr[@id='$user->id']//span[contains(@class, 'bg-dark')]")->item(0)->textContent);
+            $roles[$user->id] = trim($page->query("//tr[@id='$user->id']//span[contains(@class, 'bg-dark')]")->item(0)->textContent);
         }
 
         return $roles;
+    }
+
+    private function usersPage(): DOMXPath
+    {
+        $document = new DOMDocument();
+        @$document->loadHTML('<?xml encoding="UTF-8">'.$this->get('/users')->assertOk()->getContent());
+
+        return new DOMXPath($document);
     }
 }
