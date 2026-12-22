@@ -16,7 +16,7 @@
                 @csrf
                 <div class="mb-3">
                     <label for="courses_user_teach" class="form-label">courses_user_teach</label>
-                    <input name="course_user_teach" class="form-control" list="datalistOptions" id="exampleDataList" placeholder="Type to search...">
+                    <input name="course_user_teach" value="{{ old('course_user_teach') }}" class="form-control" list="datalistOptions" id="exampleDataList" placeholder="Type to search...">
                     <datalist id="datalistOptions">
                         @foreach (App\Models\Course::where('faculty_id',auth()->user()->faculty->id)->whereNotIn('id',$user_courses_teaches_ids)->get() as $course)
                             <option value='{{ $course->course_name }}'>

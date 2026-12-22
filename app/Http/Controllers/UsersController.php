@@ -10,9 +10,11 @@ use App\Models\Rotation;
 use Illuminate\Http\Request;
 use App\Http\Requests\PasswordRequest;
 use App\Http\Requests\StoreUserRequest;
+use App\Http\Requests\TeachingCourseRequest;
 use App\Http\Requests\UpdateUserRequest;
 use App\Http\Controllers\MaxMinRoomsCapacity\Stock;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\LazyCollection;
 use PhpOffice\PhpSpreadsheet\Helper\Size;
 
@@ -254,25 +256,10 @@ class UsersController extends Controller
         ]);
     }
 
-    public function store_user_courses(Request $request,User $user)
-    {   //sections_types
-        //course_user_teach
-        $course_user_teach=Course::where('course_name',$request->course_user_teach)->first();
-        $this->validate($request,[
-            'course_user_teach'=>'required',
-            'sections_types' => 'required'
-        ],[
-            'sections_types.unique' => 'the name of course should be unique'
-        ]);
-        if(count($request->sections_types)==2){
-            $user->teaches()->attach($course_user_teach,['section_type'=> 'نظري - عملي']);
-        }else{
-            if(array_keys($request->sections_types)[0]==1)
-                $user->teaches()->attach($course_user_teach,['section_type'=> 'نظري']);
-            elseif(array_keys($request->sections_types)[0]==2)
-                $user->teaches()->attach($course_user_teach,['section_type'=> 'عملي']);
-        }
-        //return Response::json($user);
+    public function store_user_courses(TeachingCourseRequest $request, User $user)
+    {
+        $user->teaches()->attach($request->course(), ['section_type' => $this->sectionLabel($request->sections_types)]);
+
         return redirect()->route('users.edit_user_courses',$user->id)
             ->withSuccess(__('course created successfully for user.'));
     }
@@ -294,17 +281,22 @@ class UsersController extends Controller
 
     public function update_user_courses(Request $request, User $user)
     {
-        foreach ($request->sections_types as $course_id => $sections_types) {
-        $user->teaches()->detach($course_id);
-            if(count($sections_types)==2){
-                $user->teaches()->attach($course_id,['section_type'=> 'نظري - عملي']);
-            }else{
-                if(array_keys($sections_types)[0]==1)
-                    $user->teaches()->attach($course_id,['section_type'=> 'نظري']);
-                elseif(array_keys($sections_types)[0]==2)
-                    $user->teaches()->attach($course_id,['section_type'=> 'عملي']);
-            }
+        // The page lists the courses of the admin's faculty.
+        $courseIds = $user->teaches()->where('faculty_id', Auth::user()->faculty_id)->pluck('id')->unique();
+        $boxes = (array) $request->sections_types;
+
+        if ($courseIds->diff(array_keys($boxes))->isNotEmpty()) {
+            return redirect()->back()
+                ->withWarning(__('اختر «نظري» أو «عملي» لكل مادة. لإزالة مادة استخدم زر الحذف.'));
         }
+
+        DB::transaction(function () use ($user, $courseIds, $boxes) {
+            foreach ($courseIds as $courseId) {
+                $user->teaches()->detach($courseId);
+                $user->teaches()->attach($courseId, ['section_type' => $this->sectionLabel($boxes[$courseId])]);
+            }
+        });
+
         return redirect()->route('users.edit_user_courses',$user->id)
         ->withSuccess(__('Course For User updated successfully.'));
     }
@@ -326,6 +318,14 @@ class UsersController extends Controller
     private function isLastAdmin(User $user): bool
     {
         return $user->isAdmin() && User::admins()->whereKeyNot($user->id)->doesntExist();
+    }
+
+    /**
+     * Map the ticked boxes for theory (1) and practice (2) to the stored label.
+     */
+    private function sectionLabel(array $boxes): string
+    {
+        return implode(' - ', array_intersect_key([1 => 'نظري', 2 => 'عملي'], $boxes));
     }
 
     /**

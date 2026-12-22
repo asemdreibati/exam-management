@@ -620,3 +620,17 @@ Found with the first tests of this page; the faults are as old as the page.
   them (22 of the 28 rooms in the existing data).
 - After a refusal, the forms keep the year, the semester and the departments. They
   used to jump back to the first year, which was easy to save by mistake.
+
+### 2026-12-22: the courses a member teaches are really saved
+
+The distribution keeps doctors away from the exams of the courses they teach, so
+a course that is missing here puts a doctor into the exam of their own course.
+
+- **A mistyped course name was answered with "created successfully"**, and nothing
+  was saved. The page now says that the course is not in the list.
+- Adding a course a second time, and saving the page with no box ticked, ended in
+  an error page. Both are answered with a message now.
+- A course without "theory" or "practice" was left unchanged without a word. The
+  page asks for one of them, or to remove the course with its delete button.
+- **Admins:** check the courses of the doctors once. A name that was mistyped in
+  the past was never stored.
