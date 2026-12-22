@@ -2505,17 +2505,8 @@ div.h4 {
           cubicPopUp.classList.remove("show");
     }, 400);
 
-      // const intializationInExamProgramModalToggle=document.getElementById("intializationInExamProgramModalToggle");
-      // const initializationRoomsInAllCourses=document.getElementById("initializationRoomsInAllCourses");
-      // const initializationInExamProgram=document.getElementById("initializationInExamProgram");
     //cubicPopUp
     function showPopUpCubic(){
-      //fade all initialization popUp intializationInExamProgramModalToggle initializationRoomsInAllCourses initializationInExamProgram
-      // intializationInExamProgramModalToggle.classList.reomve("show");
-      // initializationRoomsInAllCourses.classList.reomve("show");
-      // initializationInExamProgram.classList.reomve("show");
-      //fade all initialization popUp intializationInExamProgramModalToggle initializationRoomsInAllCourses initializationInExamProgram
-
       cubicPopUp.classList.add("show");
       cubicPopUp.style.display="block";
     }

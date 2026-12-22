@@ -78,11 +78,11 @@
                               </svg> توزيع الأعضاء على القاعات</a>
                             @include('layouts.partials.popUpSort',['route_info' => ['rotations.distributeMembersOfFaculty',$rotation->id]
                             ,'name_button' => "توزيع الأعضاء"])
-                            <a href="#initializationRoomsInAllCourses" data-bs-toggle="modal" class='btn btn-secondary rounded-0 rounded-end'><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-clockwise" viewBox="0 0 16 16">
+                            <a href="#resetRooms" data-bs-toggle="modal" class='btn btn-secondary rounded-0 rounded-end'><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-clockwise" viewBox="0 0 16 16">
                                 <path fill-rule="evenodd" d="M8 3a5 5 0 1 0 4.546 2.914.5.5 0 0 1 .908-.417A6 6 0 1 1 8 2v1z"/>
                                 <path d="M8 4.466V.534a.25.25 0 0 1 .41-.192l2.36 1.966c.12.1.12.284 0 .384L8.41 4.658A.25.25 0 0 1 8 4.466z"/>
                             </svg> تهيئة القاعات</a>
-                            @include('layouts.partials.initialization.initializationRoomsInAllCourses',['route_info' => ['rotations.initRoomsInAllCourses',$rotation->id],'header_text'=>'تهيئة القاعات','description'=>'!!هل أنت متاكد أنك تريد تهيئة القاعات , سيؤدي ذلك لحذف كل القاعات من المقررات بالكامل'])
+                            @include('layouts.partials.popUpReset', ['id' => 'resetRooms', 'action' => route('rotations.initRoomsInAllCourses', $rotation), 'title' => 'تهيئة القاعات', 'description' => '!!هل أنت متاكد أنك تريد تهيئة القاعات , سيؤدي ذلك لحذف كل القاعات من المقررات بالكامل'])
                         @endif
                         @if($has_staff)
                             @if(!$expire_rotation_date)
@@ -91,17 +91,17 @@
                                     <path d="M6 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm-5 6s-1 0-1-1 1-4 6-4 6 3 6 4-1 1-1 1H1zM11 3.5a.5.5 0 0 1 .5-.5h4a.5.5 0 0 1 0 1h-4a.5.5 0 0 1-.5-.5zm.5 2.5a.5.5 0 0 0 0 1h4a.5.5 0 0 0 0-1h-4zm2 3a.5.5 0 0 0 0 1h2a.5.5 0 0 0 0-1h-2zm0 3a.5.5 0 0 0 0 1h2a.5.5 0 0 0 0-1h-2z"/>
                                 </svg> مشاهدة تعيينات الأعضاء</a>
                             {{-- Added --}}
-                                <a href="#initializationInExamProgram" data-bs-toggle="modal" class='btn btn-danger'><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-clockwise" viewBox="0 0 16 16">
+                                <a href="#resetProgram" data-bs-toggle="modal" class='btn btn-danger'><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-clockwise" viewBox="0 0 16 16">
                                     <path fill-rule="evenodd" d="M8 3a5 5 0 1 0 4.546 2.914.5.5 0 0 1 .908-.417A6 6 0 1 1 8 2v1z"/>
                                     <path d="M8 4.466V.534a.25.25 0 0 1 .41-.192l2.36 1.966c.12.1.12.284 0 .384L8.41 4.658A.25.25 0 0 1 8 4.466z"/>
                                 </svg> تهيئة البرنامج الإمتحاني</a>
-                                @include('layouts.partials.initialization.initializationInExamProgram',['route_info' => ['rotations.initExamProgram',$rotation->id],'header_text'=>'تهيئة البرنامج الإمتحاني','description'=>'!!هل أنت متاكد أنك تريد تهيئة البرنامج الإمتحاني , سيؤدي ذلك لحذف كل المقررات بالكامل'])
+                                @include('layouts.partials.popUpReset', ['id' => 'resetProgram', 'action' => route('rotations.initExamProgram', $rotation), 'title' => 'تهيئة البرنامج الإمتحاني', 'description' => '!!هل أنت متاكد أنك تريد تهيئة البرنامج الإمتحاني , سيؤدي ذلك لحذف كل المقررات بالكامل'])
 
-                                <a href="#intializationInExamProgramModalToggle" data-bs-toggle="modal" class='btn btn-dark rounded-0 rounded-end'><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-calendar-x" viewBox="0 0 16 16">
+                                <a href="#resetStaff" data-bs-toggle="modal" class='btn btn-dark rounded-0 rounded-end'><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-calendar-x" viewBox="0 0 16 16">
                                     <path d="M6.146 7.146a.5.5 0 0 1 .708 0L8 8.293l1.146-1.147a.5.5 0 1 1 .708.708L8.707 9l1.147 1.146a.5.5 0 0 1-.708.708L8 9.707l-1.146 1.147a.5.5 0 0 1-.708-.708L7.293 9 6.146 7.854a.5.5 0 0 1 0-.708z"/>
                                     <path d="M3.5 0a.5.5 0 0 1 .5.5V1h8V.5a.5.5 0 0 1 1 0V1h1a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2h1V.5a.5.5 0 0 1 .5-.5zM1 4v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V4H1z"/>
                                 </svg> تهيئة المراقبات</a>
-                                @include('layouts.partials.initialization.initializationUsersObservationsInAllCourses',['route_info' => ['rotations.initUsersObservationsInAllCourses',$rotation->id],'header_text'=>'تهيئة المراقبات','description'=>'!!هل أنت متاكد أنك تريد تهيئة المراقبات , سيؤدي ذلك لحذف كل الأشخاص الذين تم تعيينهم في القاعات وذلك في جميع المقررات'])
+                                @include('layouts.partials.popUpReset', ['id' => 'resetStaff', 'action' => route('rotations.initUsersObservationsInAllCourses', $rotation), 'title' => 'تهيئة المراقبات', 'description' => '!!هل أنت متاكد أنك تريد تهيئة المراقبات , سيؤدي ذلك لحذف كل الأشخاص الذين تم تعيينهم في القاعات وذلك في جميع المقررات'])
                             @endif
                             <a href="{{ route('observations.export',$rotation->id) }}" class="btn btn-success" onclick="showPopUpCubic()">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-file-earmark-spreadsheet" viewBox="0 0 16 16">

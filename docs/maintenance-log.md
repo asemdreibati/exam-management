@@ -485,3 +485,12 @@ Found by installing the project from scratch on PHP 8.3 and MariaDB. Details in
   server, for an admin nobody else can help.
 - **Users will notice** the password form on the page of every account they may
   edit. Admins need the current password only for their own.
+
+### 2026-12-22: resets cannot be triggered by a link
+
+- Resetting the program, the rooms or the staff of a rotation was a plain link. A
+  page elsewhere, or a message with that address, could have wiped a rotation as
+  soon as a signed-in admin opened it. The three are now forms with Laravel's
+  protection against that (CSRF), and opening the address does nothing.
+- The three confirmation dialogs were copies of each other and are one now,
+  `layouts/partials/popUpReset.blade.php`. No visible change.

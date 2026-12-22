@@ -167,8 +167,3 @@ engine.
 - **Times only work in UTC.** `DistributionWriter` adds two `strtotime()`
   timestamps and the pages print times with `gmdate(strtotime())`. Both are right
   only while `config/app.php` uses the `UTC` timezone.
-- **Destructive actions are GET links.** `rotations.initExamProgram`,
-  `initRoomsInAllCourses` and `initUsersObservationsInAllCourses` delete a
-  rotation's program, rooms or observations on a plain GET request, so they
-  have no CSRF protection and a crafted link opened by an admin would wipe
-  data. They should become POST/DELETE forms.

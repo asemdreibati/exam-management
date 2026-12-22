@@ -187,7 +187,7 @@ class StudentSeatingTest extends TestCase
         $page = "/rotations/{$this->rotation->id}";
 
         $this->from("$page/show")->post("$page/distributeStudents")->assertRedirect("$page/show")->assertSessionHas('warning');
-        $this->from("$page/show")->get("$page/initRoomsInAllCourses")->assertRedirect("$page/show")->assertSessionHas('warning');
+        $this->from("$page/show")->delete("$page/initRoomsInAllCourses")->assertRedirect("$page/show")->assertSessionHas('warning');
 
         $this->assertSame($seats, $this->seats($this->rotation));
         $this->assertSame(1, DB::table('course_room_rotation_user')->count());

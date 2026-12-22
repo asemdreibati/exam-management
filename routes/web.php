@@ -118,9 +118,9 @@ Route::group(['namespace' => 'App\Http\Controllers'], function()
                 Route::post('/{rotation}/store', 'CourseRotation_ExamProgramController@store_course_to_the_program')->name('rotations.program.store_course_to_the_program')->middleware('adminAccess');
                 Route::delete('/{rotation}/course/{course}/delete_course_from_program', 'CourseRotation_ExamProgramController@delete_course_from_program')->name('rotations.course.delete_course_from_program')->middleware('adminAccess');
                 //initialization --> 1. initExamProgram, 2. initRoomsInAllCourses , 3. initUsersObservationsInAllCourses
-                Route::get('/{rotation}/initExamProgram', 'CourseRotation_ExamProgramController@initExamProgram')->name('rotations.initExamProgram')->middleware('adminAccess');
-                Route::get('/{rotation}/initRoomsInAllCourses', 'CourseRotation_ExamProgramController@initRoomsInAllCourses')->name('rotations.initRoomsInAllCourses')->middleware('adminAccess');
-                Route::get('/{rotation}/initUsersObservationsInAllCourses', 'CourseRotation_ExamProgramController@initUsersObservationsInAllCourses')->name('rotations.initUsersObservationsInAllCourses')->middleware('adminAccess');
+                Route::delete('/{rotation}/initExamProgram', 'CourseRotation_ExamProgramController@initExamProgram')->name('rotations.initExamProgram')->middleware('adminAccess');
+                Route::delete('/{rotation}/initRoomsInAllCourses', 'CourseRotation_ExamProgramController@initRoomsInAllCourses')->name('rotations.initRoomsInAllCourses')->middleware('adminAccess');
+                Route::delete('/{rotation}/initUsersObservationsInAllCourses', 'CourseRotation_ExamProgramController@initUsersObservationsInAllCourses')->name('rotations.initUsersObservationsInAllCourses')->middleware('adminAccess');
 
                 //Rotation ExamProgram
                 //Rotation Objections
