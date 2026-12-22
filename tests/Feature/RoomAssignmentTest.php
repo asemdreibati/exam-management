@@ -10,7 +10,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 /**
- * Changing the students and the staff of one room by hand.
+ * Changing the rooms of an exam, and the students and the staff of one room, by hand.
  */
 class RoomAssignmentTest extends TestCase
 {
@@ -116,6 +116,34 @@ class RoomAssignmentTest extends TestCase
             $role = ['head' => 'RoomHead', 'secretary' => 'Secertary'][$member] ?? 'Observer';
             DB::table('course_room_rotation_user')->insert($exam + ['room_id' => $this->rooms[$room], 'user_id' => $this->members[$member], 'roleIn' => $role]);
         }
+    }
+
+    public function test_choosing_the_rooms_of_an_exam_leaves_the_others_as_they_are(): void
+    {
+        $this->save('A', 'R2', 5, ['new head'], [], []);
+        $before = $this->assignments();
+
+        // One room stays, one is given up, one is new, and one was deleted while the page was open.
+        $this->chooseRooms('A', [$this->rooms['R1'], $this->rooms['R3'], 999])->assertSessionHas('success');
+
+        $after = $this->assignments();
+        $this->assertSame(['2026 A R3' => '0 students'], array_diff_assoc($after, $before));
+        $this->assertSame(['2026 A R2' => '5 students, RoomHead new head'], array_diff_assoc($before, $after));
+    }
+
+    public function test_an_exam_keeps_at_least_one_room(): void
+    {
+        $before = $this->assignments();
+
+        foreach ([[], [999]] as $rooms) {
+            $this->chooseRooms('A', $rooms)->assertSessionHas('danger');
+            $this->assertSame($before, $this->assignments());
+        }
+    }
+
+    private function chooseRooms(string $course, array $ids)
+    {
+        return $this->patch("/rotations/{$this->rotation->id}/course/{$this->courses[$course]}/update", ['rooms' => array_combine($ids, $ids)]);
     }
 
     private function save(string $course, string $room, int|string $students, array $heads, array $secretaries, array $observers)

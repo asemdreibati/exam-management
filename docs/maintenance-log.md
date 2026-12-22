@@ -634,3 +634,13 @@ a course that is missing here puts a doctor into the exam of their own course.
   page asks for one of them, or to remove the course with its delete button.
 - **Admins:** check the courses of the doctors once. A name that was mistyped in
   the past was never stored.
+
+### 2026-12-22: choosing the rooms of an exam touches only the rooms that change
+
+- Saving the page deleted all rooms of the exam, with their staff, and wrote them
+  again. If a room had been deleted in the meantime, the request failed in between
+  and the exam lost its rooms, students and staff.
+- Only rooms that are added or given up are written now, in one transaction. A
+  room that no longer exists is ignored.
+- The message for a page without a chosen room asked for a course; it asks for a
+  room now.
