@@ -31,9 +31,9 @@ days) is affected.
 
 ### Wrong results reported as success
 
-6. ~~**Students can be left without a seat.**~~ Fixed 2026-12-22: everyone gets a
-   seat when the building has one, and otherwise the exams are named with the
-   number of students left out. See [seating.md](seating.md).
+6. ~~**Students can be left without a seat.**~~ Fixed 2026-12-22: crowded sittings
+   get the rooms that fit best, and if that is not enough, the exams are named with
+   the number of students left out. See [seating.md](seating.md).
 7. ~~**Two overlapping exams can be seated in the same rooms.**~~ Fixed
    2026-12-22: one rule for "at the same time", using the duration of both exams.
 8. **Replacing a member is checked only in part.** The room page accepts someone
@@ -41,7 +41,8 @@ days) is affected.
    invigilation (`is_active`). Since 2026-12-22 it refuses a member who is in
    another room at that time or has two roles in the room.
 9. ~~**The distribution of students can wipe the staff.**~~ Fixed 2026-12-22: it
-   is refused, like resetting the rooms, while staff are assigned.
+   is refused while staff are assigned, like resetting the rooms and deleting an
+   exam.
 10. ~~**The course page shows the date of another rotation.**~~ Fixed 2026-12-22.
 11. ~~**The exam program table puts courses under the wrong study year.**~~ Fixed
     2026-12-22, on the objection pages too.
@@ -64,8 +65,9 @@ days) is affected.
 19. **The interface is only partly Arabic.** Every page declares `lang="en"` and
     none is right-to-left as a whole. Members' schedules have raw column names as
     headings and are wider than a phone screen.
-20. **Most write actions have no test.** Of the application's 29 POST, PATCH and
-    DELETE routes, 4 are tested on their success path and 22 are never requested.
+20. ~~**Most write actions have no test.**~~ Fixed 2026-12-22: each of the 33 routes
+    that change data is tested with input that succeeds, and nearly all with input
+    that has to be refused.
 
 ## Distribution
 
@@ -166,6 +168,15 @@ engine.
   is centralised in `User::isAdmin()`; the rest is not.
 - **`Secertary` is misspelled in stored data** (`course_room_rotation_user.roleIn`).
   Renaming it needs a data migration.
+- **Every member can see the others**: email address, role and assignments of
+  everybody, and the Excel file with all assignments
+  (see [accounts.md](accounts.md#who-may-do-what)). The faculty has to decide
+  whether that is wanted.
+- **The scripts of the pages need the Internet.** jQuery is loaded from Google on
+  every page, twice (3.6.0, and then 1.9.1 of 2013, which is the one in use). Where
+  it cannot be loaded, saving and the dialogs still work, but counters, "select all"
+  and the boxes that exclude each other do not.
+  *Possible fix:* one current version in `public/assets/js`.
 - **Views run queries inline** (for example `Rotations/ExamProgram/show.blade.php`
   and the `Stock` helpers it calls), so some pages issue many queries.
 - **Times only work in UTC.** `DistributionWriter` adds two `strtotime()`

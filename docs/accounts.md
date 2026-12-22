@@ -5,10 +5,16 @@
 | Account | Rights | Decided by |
 |---|---|---|
 | Admin | Everything | `temporary_role` is `رئيس شعبة الامتحانات` or `عميد` (`User::isAdmin()`) |
-| Member | Own profile, own objections, own observations, the exam program | every other account |
+| Member | Change: own name, email, password and objections. See: the exam program, and of all members the email, role, city and observations, also as an Excel file | every other account |
 
 The middleware `adminOnly` lets only admins through. `adminAccess` also lets a
 member act on their own account, when the address contains their `{user}`.
+
+That members see each other comes from the original application. To end it, put the
+routes `users.index`, `users.show`, `users.profile`, `users.observations`,
+`users.search` and `observations.export` behind `adminAccess` in `routes/web.php`;
+members can then still open their own pages. The link "المستخدمين" in the menu has
+to be hidden from them as well.
 
 The last admin cannot be deleted or lose the admin role.
 

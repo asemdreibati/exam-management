@@ -163,12 +163,18 @@ cp .env.example .env && php artisan key:generate
 vendor/bin/phpunit
 ```
 
-Tests use in-memory SQLite and need no database server. 267 tests pass.
-On PHP 8.4, Laravel 8 prints deprecation notices; they don't affect the results.
+Tests use in-memory SQLite and need no database server. Every push also runs them
+on GitHub, with several versions of PHP and on MySQL and MariaDB; see the
+[README](../README.md#-installation-and-development).
 
 ## Later entries
 
+A commit cannot name itself, so an entry gets its commit with the next change of
+this file. Until then, `git log -S "<title>" -- docs/maintenance-log.md` finds it.
+
 ### 2026-10-04: documentation rule and known issues
+
+Commit: `9895904`
 
 - Added `CLAUDE.md` with the working rules for this repository. Every change
   is documented as part of the change: a maintenance-log entry, updates to
@@ -183,6 +189,8 @@ On PHP 8.4, Laravel 8 prints deprecation notices; they don't affect the results.
 
 ### 2026-10-04: pages that crashed on Linux; page smoke tests
 
+Commit: `2c5b871`
+
 - `RotationsController` loaded `rotations.index`, `rotations.create` and
   `rotations.edit`, but the folder is `resources/views/Rotations`. That works
   on case-insensitive filesystems (Windows, macOS) and crashes on Linux
@@ -196,8 +204,9 @@ On PHP 8.4, Laravel 8 prints deprecation notices; they don't affect the results.
 - Found while listing routes: three "reset" actions delete data on a GET
   request. Added to [known-issues.md](known-issues.md).
 
-
 ### 2026-10-04: removed laravelcollective/html
+
+Commit: `e7340d6`
 
 - The package is abandoned and has no release for current Laravel. It was used
   only for four delete forms (`layouts/partials/popUpDelete`,
@@ -210,12 +219,16 @@ On PHP 8.4, Laravel 8 prints deprecation notices; they don't affect the results.
 
 ### 2026-10-04: removed unused Livewire
 
+Commit: `1c6de0e`
+
 - `livewire/livewire` 2 was installed for one `Search` component that rendered
   a view that does not exist; its route and Blade include were commented out.
   Removed the component, the commented lines and the package, so it doesn't
   have to be carried through the Laravel upgrade. No visible change.
 
 ### 2026-10-04: upgraded to Laravel 12
+
+Commit: `8e72cc3`
 
 - Laravel 8.83 → **12.69**, PHP requirement **8.2+**. `composer audit` went from
   78 advisories to none. Full details and deployment steps are in
@@ -231,8 +244,9 @@ On PHP 8.4, Laravel 8 prints deprecation notices; they don't affect the results.
 - **Operators:** run on PHP 8.2+, clear `bootstrap/cache/*.php` after deploying,
   then `php artisan optimize:clear`. No database changes.
 
-
 ### 2026-10-04: controller class names match their files
+
+Commit: `d2573b6`
 
 - `roomsController` and `rotationsController` are now `RoomsController` and
   `RotationsController`, matching their filenames. Composer's optimized
@@ -240,6 +254,8 @@ On PHP 8.4, Laravel 8 prints deprecation notices; they don't affect the results.
   class names are case-insensitive. No visible change.
 
 ### 2026-12-22: corrections to the Laravel 12 upgrade
+
+Commits: `1e73478`, `29944b3`, `334a0fc`
 
 Found by installing the project from scratch on PHP 8.3 and MariaDB. Details in
 [upgrade-laravel-12.md](upgrade-laravel-12.md#corrections-2026-12-22).
@@ -268,11 +284,13 @@ Found by installing the project from scratch on PHP 8.3 and MariaDB. Details in
 
 ### 2026-12-22: readiness review and open defects
 
+Commit: `28e5c0f`
+
 - Used the whole system in a browser from an empty database (create rooms,
   courses and a rotation, seat students, choose and distribute members, export),
   had a second, independent run try to disprove the findings, and recorded what
-  was confirmed as [open defects](known-issues.md#open-defects). Nothing in this
-  list is fixed yet.
+  was confirmed as [open defects](known-issues.md#open-defects). None of them was
+  fixed at that point. The entries below do that, and the list shows what is open.
 - Corrected statements in the docs that turned out to be wrong: an admin can add
   extra observers by hand; missing roles are listed on the admin's home page;
   the result of a distribution is not guaranteed to be the same on every
@@ -281,8 +299,9 @@ Found by installing the project from scratch on PHP 8.3 and MariaDB. Details in
 - Test coverage of `app/`, without the snapshot scenarios: 63% of lines overall,
   93% of the distribution engine, 49% of the controllers.
 
-
 ### 2026-12-22: pages work without a rotation
+
+Commit: `3f943cf`
 
 - Every page failed until a rotation existed, including the page that creates
   one, because the menu read the latest rotation without checking for it.
@@ -293,6 +312,8 @@ Found by installing the project from scratch on PHP 8.3 and MariaDB. Details in
   admin and as a member, with no rotation in the database.
 
 ### 2026-12-22: departments and admin tools no longer tied to one database
+
+Commit: `0a1ccb6`
 
 - The user forms offered three fixed departments with ids 1, 2 and 3. Where
   those ids do not exist, choosing one ended in a database error. The forms now
@@ -307,6 +328,8 @@ Found by installing the project from scratch on PHP 8.3 and MariaDB. Details in
 
 ### 2026-12-22: setup command for a new installation
 
+Commit: `5f2ae58`
+
 - `php artisan exam:setup` creates the faculty, its departments and the first
   admin. Until now all three had to be inserted in the database by hand. It asks
   for each value; `--faculty`, `--department`, `--username` and `--email` answer
@@ -318,11 +341,15 @@ Found by installing the project from scratch on PHP 8.3 and MariaDB. Details in
 
 ### 2026-12-22: the last admin stays
 
+Commit: `bebae25`
+
 - Deleting the last admin, or changing their temporary role to one without
   admin rights, is refused with a message. Either used to leave a system nobody
   could manage, with no way back except the database.
 
 ### 2026-12-22: rotations with any name and year, and editing them
+
+Commit: `b7f9dbf`
 
 - A new rotation always got the current calendar year and one of three fixed
   names. January's session created in December was therefore refused or stored
@@ -338,6 +365,8 @@ Found by installing the project from scratch on PHP 8.3 and MariaDB. Details in
   start date may now be in the past.
 
 ### 2026-12-22: every student gets a seat when the building has one
+
+Commit: `2816345`
 
 - Seating moved from the controller to `app/Services/Seating` and is described in
   [seating.md](seating.md). Its rules stay as they were, except:
@@ -361,11 +390,15 @@ Found by installing the project from scratch on PHP 8.3 and MariaDB. Details in
 
 ### 2026-12-22: exams without enough seats are named
 
+Commit: `6c66d2e`
+
 - The distribution of students always reported success, even with students left
   without a seat. It now warns, naming each exam and how many are left out, and
   says what to do.
 
 ### 2026-12-22: rooms with staff are not removed by accident
+
+Commit: `5d608b0`
 
 - Seating the students again, or resetting the rooms, deleted every staff
   assignment with them. Both buttons are hidden once staff are assigned, but a
@@ -373,6 +406,8 @@ Found by installing the project from scratch on PHP 8.3 and MariaDB. Details in
   and asks to reset the staff first.
 
 ### 2026-12-22: a new exam is checked before it enters the program
+
+Commit: `f6fa8e0`
 
 - Only the course name, duplicates and the largest number of students were
   checked, so an exam could be added outside the rotation, without students or
@@ -382,6 +417,8 @@ Found by installing the project from scratch on PHP 8.3 and MariaDB. Details in
   did it only worked after a click and with jQuery loaded; it is deleted.
 
 ### 2026-12-22: the Excel file of observations is fast and complete
+
+Commit: `5506b12`
 
 - The export looked up every name separately and searched all assignments again
   for every room, including rooms of other rotations. It now needs 2 queries
@@ -398,11 +435,15 @@ Found by installing the project from scratch on PHP 8.3 and MariaDB. Details in
 
 ### 2026-12-22: names in the Excel file cannot run as formulas
 
+Commit: `c4d796f`
+
 - Members can change their own user name, and a name such as `=HYPERLINK(…)` was
   written to the observations file as a formula, which Excel runs on the
   computer of the admin who opens it. Text starting with `=` now stays text.
 
 ### 2026-12-22: exams appear under their own study year
+
+Commit: `b9a39bc`
 
 - Two exams of the same year on one day shifted every later exam of that day one
   column to the right, on the exam program page and both objection pages. The
@@ -418,6 +459,8 @@ Found by installing the project from scratch on PHP 8.3 and MariaDB. Details in
 
 ### 2026-12-22: the page of an exam shows its own date and all its rooms
 
+Commit: `beda9cf`
+
 - It showed the date and time of the first rotation the course ever belonged to.
   From the second rotation on, that was the wrong exam.
 - Rooms without staff were missing from the page, and a course with no staff at
@@ -428,11 +471,15 @@ Found by installing the project from scratch on PHP 8.3 and MariaDB. Details in
 
 ### 2026-12-22: assignments can be changed on the last day of a rotation
 
+Commit: `0396858`
+
 - The edit and reset buttons disappeared on the morning of the last exam day, so
   an observer who fell ill that day could not be replaced. A rotation now counts
   as over from the day after its end date.
 
 ### 2026-12-22: missing seats stay visible in the exam program
+
+Commit: `f13b96e`
 
 - The warning after seating disappears with the next click, and later nothing
   showed that some students have no seat. The program page now shows admins
@@ -440,6 +487,8 @@ Found by installing the project from scratch on PHP 8.3 and MariaDB. Details in
   seats. It also covers rooms changed by hand afterwards.
 
 ### 2026-12-22: limit on failed logins, and a reason on the form
+
+Commit: `e594277`
 
 - Passwords could be guessed without any limit: 100 wrong ones in 22 seconds were
   all accepted for checking. Five failures in a minute now block that account for
@@ -458,6 +507,8 @@ Found by installing the project from scratch on PHP 8.3 and MariaDB. Details in
 
 ### 2026-12-22: changing a password is checked and says what went wrong
 
+Commit: `ea48480`
+
 - The password had to be changed inside the profile form. Leaving one of its
   three fields empty saved the profile, reported success and kept the old
   password. It has its own form now, below the profile, with an error at the
@@ -471,12 +522,16 @@ Found by installing the project from scratch on PHP 8.3 and MariaDB. Details in
 
 ### 2026-12-22: a new password signs out the other devices
 
+Commit: `3f82bad`
+
 - Somebody already signed in with a stolen password stayed in after its owner
   changed it. Sessions now end with their next click once the password of the
   account has changed; only the one that changed it stays open.
 - **Operators:** nothing to do. Sessions open at the time of the update continue.
 
 ### 2026-12-22: a forgotten password can be replaced
+
+Commit: `f0056f9`
 
 - Nobody could help a member who forgot their password; the account had to be
   deleted, which also deletes its past observations. Admins now set a new one at
@@ -488,6 +543,8 @@ Found by installing the project from scratch on PHP 8.3 and MariaDB. Details in
 
 ### 2026-12-22: resets cannot be triggered by a link
 
+Commit: `688b10e`
+
 - Resetting the program, the rooms or the staff of a rotation was a plain link. A
   page elsewhere, or a message with that address, could have wiped a rotation as
   soon as a signed-in admin opened it. The three are now forms with Laravel's
@@ -497,12 +554,16 @@ Found by installing the project from scratch on PHP 8.3 and MariaDB. Details in
 
 ### 2026-12-22: what an inactive member can do
 
+Commit: `e85b053`
+
 - The docs called `users.is_active` a deactivated account. It only says whether a
   member takes part in invigilation; an inactive member is meant to sign in and is
   told so on the home page. Corrected in [distribution.md](distribution.md) and
   [known-issues.md](known-issues.md); explained in [accounts.md](accounts.md).
 
 ### 2026-12-22: tests run on GitHub with every push
+
+Commits: `1eb3053`, `2321100`
 
 - `.github/workflows/tests.yml` runs all tests on PHP 8.2, 8.3, 8.4 and 8.5 with
   SQLite, and with PHP 8.3 on MySQL 8.4 and on MariaDB 10.4, the server of the
@@ -517,6 +578,8 @@ Found by installing the project from scratch on PHP 8.3 and MariaDB. Details in
 
 ### 2026-12-22: the database can be created on MySQL 8.4
 
+Commit: `36fa9c7`
+
 - `php artisan migrate` stopped halfway on MySQL 8.4 (error 6125). Two foreign keys
   refer to columns that were unique only in another order, which MySQL refuses
   since that version. MariaDB and older MySQL versions accept it. The migrations
@@ -527,6 +590,8 @@ Found by installing the project from scratch on PHP 8.3 and MariaDB. Details in
   existing database, the distribution returned the same result before and after.
 
 ### 2026-12-22: the distribution finds heads of rooms and secretaries on MySQL
+
+Commit: `65209fb`
 
 - On MySQL, distributing the members always ended with the warning that there are
   not enough heads of rooms, and the users page listed everybody as an observer.
@@ -540,6 +605,8 @@ Found by installing the project from scratch on PHP 8.3 and MariaDB. Details in
 
 ### 2026-12-22: password hashes no longer reach the browser
 
+Commit: `0fb010f`
+
 - The page of a room in the exam program carried the complete users table in its
   source, for its member search: password hashes, "remember me" tokens and email
   addresses. Only admins can open that page, but a saved copy or the cache of a
@@ -550,12 +617,16 @@ Found by installing the project from scratch on PHP 8.3 and MariaDB. Details in
 
 ### 2026-12-22: no warning on PHP 8.5
 
+Commit: `9a7b6e7`
+
 - `config/database.php` used a constant that PHP 8.5 deprecates. The configuration
   is read before Laravel handles errors, so on a server that displays them the
   warning would have been printed above every page. The new name is used there.
 - The tests now name the source of a deprecation instead of only counting it.
 
 ### 2026-12-22: pages no longer ask for files that do not exist
+
+Commit: `aaf0ded`
 
 - Every page asked for a stylesheet and a picture that are not in the project, and
   the login page for a second copy of its stylesheet. The server starts the whole
@@ -564,6 +635,8 @@ Found by installing the project from scratch on PHP 8.3 and MariaDB. Details in
 
 ### 2026-12-22: no names of another faculty in a new installation
 
+Commit: `e4fa00f`
+
 - The first admin of a new installation got a misspelled Latakia as their city,
   because that was the default of the column. It is empty now. Existing databases
   keep their default; every form asks for the city anyway.
@@ -571,6 +644,8 @@ Found by installing the project from scratch on PHP 8.3 and MariaDB. Details in
   It shows the faculty of the installation.
 
 ### 2026-12-22: the delete button of the members table works
+
+Commit: `a599eb6`
 
 - The button "حذف" in the table of the members page only darkened the page. The
   page contains a second dialog for the same member, in the list of all names, and
@@ -582,15 +657,21 @@ Found by installing the project from scratch on PHP 8.3 and MariaDB. Details in
 
 ### 2026-12-22: "رئيس قاعة" spelled correctly in the observations
 
+Commit: `d60b237`
+
 - The table of a member's own observations said "رئيس فاعة".
 
 ### 2026-12-22: no script errors for visitors who are not signed in
+
+Commit: `24ad466`
 
 - The scripts of the page frame looked for a button and an indicator that only
   signed-in users have, and stopped with two errors on the start page. No visible
   change; the console of the browser is clean now.
 
 ### 2026-12-22: changing a room by hand is safe
+
+Commit: `1da5229`
 
 Found with the first tests of this page; the faults are as old as the page.
 
@@ -611,6 +692,8 @@ Found with the first tests of this page; the faults are as old as the page.
 
 ### 2026-12-22: rooms and courses are checked when they are changed too
 
+Commit: `3705442`
+
 - Editing had weaker rules than creating. A course could take the name of another
   one, although exams are added to the program by name; an empty name ended in an
   error page. Creating and editing use the same rules now, with messages in Arabic.
@@ -622,6 +705,8 @@ Found with the first tests of this page; the faults are as old as the page.
   used to jump back to the first year, which was easy to save by mistake.
 
 ### 2026-12-22: the courses a member teaches are really saved
+
+Commit: `aae668e`
 
 The distribution keeps doctors away from the exams of the courses they teach, so
 a course that is missing here puts a doctor into the exam of their own course.
@@ -637,6 +722,8 @@ a course that is missing here puts a doctor into the exam of their own course.
 
 ### 2026-12-22: choosing the rooms of an exam touches only the rooms that change
 
+Commit: `fc639a6`
+
 - Saving the page deleted all rooms of the exam, with their staff, and wrote them
   again. If a room had been deleted in the meantime, the request failed in between
   and the exam lost its rooms, students and staff.
@@ -646,6 +733,8 @@ a course that is missing here puts a doctor into the exam of their own course.
   room now.
 
 ### 2026-12-22: objections are not lost any more
+
+Commit: `b37608e`
 
 - **Changing objections could delete all of them.** The old ones were removed
   before the new ones were checked. If one of the exams had left the program since
@@ -660,6 +749,8 @@ a course that is missing here puts a doctor into the exam of their own course.
 
 ### 2026-12-22: the list of initial members is saved completely or not at all
 
+Commit: `0206453`
+
 - Changing the list deleted it first and saved the members one by one. If one of
   them had been deleted since the page was opened, an error page followed and the
   rest of the list was missing. The list decides who can become head of a room or
@@ -669,12 +760,16 @@ a course that is missing here puts a doctor into the exam of their own course.
 
 ### 2026-12-22: an exam that gets a used room also gets its staff
 
+Commit: `6ea59be`
+
 - When a room that another exam uses at the same time was ticked in the list of
   rooms, the page of that room showed no staff for the new exam. Saving the number
   of students there removed the staff of the other exam. The exam now gets the
   members who are in the room, so the page shows them and saving keeps them.
 
 ### 2026-12-22: the page of a room lists everybody who is in it
+
+Commit: `f70dde5`
 
 - The page always left out the first user account, on the assumption that it
   belongs to the head of the exam division. If that person invigilated, they were
@@ -685,6 +780,8 @@ a course that is missing here puts a doctor into the exam of their own course.
 
 ### 2026-12-22: the number of students in a room is checked against current data
 
+Commit: `f760752`
+
 - The page of a room offers only possible numbers, but they may be outdated when
   two admins work at the same time. When saving, the number may not exceed the
   places that other exams leave free at that time, nor the students of the exam who
@@ -692,12 +789,16 @@ a course that is missing here puts a doctor into the exam of their own course.
 
 ### 2026-12-22: every action that changes data has a test
 
+Commit: `1e1222d`
+
 - A comparison of all routes with the requests of the test suite showed 16 actions
   that were never tested on their success path. The entries above come from
   testing them; resetting rooms, deleting an exam or a rotation, and setting the
   number of observations needed no change.
 
 ### 2026-12-22: nobody is put in two rooms at once by hand
+
+Commit: `e8a3b0d`
 
 - The page of a room already disabled members who are in another room at that time,
   but a page that was opened earlier could still save one. The server checks it now
@@ -712,6 +813,8 @@ a course that is missing here puts a doctor into the exam of their own course.
 
 ### 2026-12-22: an exam with staff is not deleted, and two admins can act at once
 
+Commit: `e266426`
+
 - The button for deleting an exam disappears once its rooms have staff, but a page
   that was opened earlier could still delete the exam and its staff. The server
   refuses now, as it does for the rooms: reset the staff first.
@@ -723,6 +826,8 @@ a course that is missing here puts a doctor into the exam of their own course.
 
 ### 2026-12-22: crowded sittings get the rooms that fit best
 
+Commit: `21fa6d4`
+
 - "Every student gets a seat when the building has one" (above) was not quite true.
   With a hall of 100 and a room of 10, an exam of 10 could take the hall, and 90
   students of the next exam had no seat. And one crowded sitting in the morning
@@ -731,12 +836,19 @@ a course that is missing here puts a doctor into the exam of their own course.
   the rooms that waste the fewest seats, and then spread out again as far as they
   can (rule 5 in [seating.md](seating.md)). Sittings that fit without this keep
   their rooms: both existing rotations get exactly the seats they had.
-- Measured on random sittings that can be seated completely. Building of 28 rooms:
-  the old rule left students out in 50 of 1,127 when 90% of the seats are needed and
-  in 405 of 911 at 95%, the new one in none. 8 rooms at 85%: 3,450 of 9,367 before,
-  20 now. Random days in 10 rooms, 6 to 14 exams each: 1,592 of 4,851 before, 71 now.
+- Measured on random programs in which everybody can have a seat, counting how often
+  students were left out all the same:
+
+  | | Programs | Before | Now |
+  |---|---|---|---|
+  | One sitting in 28 rooms, needs 90% of the seats | 1,127 | 50 | 0 |
+  | One sitting in 28 rooms, needs 95% of the seats | 911 | 405 | 0 |
+  | One sitting in 8 rooms, needs 85% of the seats | 9,367 | 3,450 | 20 |
+  | A day with 6 to 14 exams in 10 rooms | 4,851 | 1,592 | 71 |
 
 ### 2026-12-22: a doctor on the list of members can be switched on
+
+Commit: `bcf4480`
 
 - Switching a doctor on in the users list also puts them on the list of members of
   the newest rotation, as a head of a room. If they were on it already, the button
@@ -744,12 +856,26 @@ a course that is missing here puts a doctor into the exam of their own course.
 
 ### 2026-12-22: the label of the new password belongs to its field
 
+Commit: `e0747ac`
+
 - The form for changing a password and its first field had the same id. A click on
   "كلمة المرور الجديدة" now goes to the field, and screen readers read it out.
 
 ### 2026-12-22: a switched-off room stays in its exams until it is unticked
 
+Commit: `e3c5ca2`
+
 - The page with the rooms of an exam showed a warning sign instead of a box for a
   room that is switched off. If the exam used that room, saving the page removed it
   with its students and staff, although the admin had only added another room. The
   room keeps its ticked box now, next to the sign.
+
+### 2026-12-22: docs brought in line with the code
+
+- The table in [accounts.md](accounts.md#who-may-do-what) said that members see only
+  their own data. Every member can see the email address, role and assignments of all
+  others, also as an Excel file, as in the original application.
+- **For the faculty to decide:** whether members should see that. accounts.md says
+  what to change if not.
+- Every entry of this log names its commit now. Closed known issue 20 and added the
+  scripts that need the Internet.

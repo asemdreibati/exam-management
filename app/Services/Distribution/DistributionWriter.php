@@ -105,10 +105,12 @@ final class DistributionWriter
 
     /**
      * Courses whose exam starts within this course's duration before or
-     * after its own start on the same date (as
-     * Stock::getDisabledAndJoiningRoomsAndCommonCoursesWithTime decides),
-     * and the rooms they use. Courses without rooms are left out; the
-     * course itself comes last.
+     * after its own start on the same date, and the rooms they use. Courses
+     * without rooms are left out; the course itself comes last.
+     *
+     * This is the window of the original implementation. The rest of the
+     * application compares the periods of both exams (ExamSlot); see known
+     * issue 3 of the distribution.
      *
      * @return array{0: int[], 1: int[]} [shared rooms, common course ids]
      */

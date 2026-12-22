@@ -2,9 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\Course;
-use App\Models\Room;
-use App\Models\Rotation;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
