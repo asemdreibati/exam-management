@@ -127,24 +127,13 @@
                         @endif
                     </div>
                     <div class="mb-3">
-                        <label for="department_id" class="form-label">القسم :</label><br><br>
-                        <div class="d-flex" style="justify-content: space-evenly;">
-                          <label for="programming">
-                            <input type="radio" id="programming"
-                            name="department_id" value="1"
-                            class='toggler-wrapper style-4' {{ ($user->department_id == '1') ? 'checked': '' }}/>برمجيات
-                          </label>
-                          <label for="two">
-                            <input type="radio" id="network" 
-                            name="department_id" value="2"
-                            class='toggler-wrapper style-4' {{ ($user->department_id == '2') ? 'checked': '' }}/>شبكات
-                          </label>
-                          <label for="two">
-                            <input type="radio" id="artifialIntellegence" 
-                            name="department_id" value="3"
-                            class='toggler-wrapper style-4' {{ ($user->department_id == '3') ? 'checked': '' }}/>ذكاء صنعي
-                          </label>
-                        </div>
+                        <label for="department_id" class="form-label">القسم :</label>
+                        <select class="form-control" name="department_id">
+                            <option value="">لا يوجد</option>
+                            @foreach (App\Models\Department::all() as $department)
+                                <option value="{{ $department->id }}" @selected($user->department_id == $department->id)>{{ $department->name }}</option>
+                            @endforeach
+                        </select>
                         @if ($errors->has('department_id'))
                         <span class="text-danger text-left">{{ $errors->first('department_id') }}</span>
                         @endif

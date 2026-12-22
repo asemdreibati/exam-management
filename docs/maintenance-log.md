@@ -291,3 +291,16 @@ Found by installing the project from scratch on PHP 8.3 and MariaDB. Details in
   first: add rooms and courses, then a rotation.
 - `NoRotationYetTest` opens every page that does not belong to a rotation, as an
   admin and as a member, with no rotation in the database.
+
+### 2026-12-22: departments and admin tools no longer tied to one database
+
+- The user forms offered three fixed departments with ids 1, 2 and 3. Where
+  those ids do not exist, choosing one ended in a database error. The forms now
+  list the departments in the database, as the course forms already did, and
+  "none" can be chosen again. An unknown department or faculty is refused with a
+  message.
+- The user list showed the activation switch and the "set observations" form
+  only to an account called `admin` or to the dean, while the server allowed
+  every admin. Every admin now sees them.
+- **Users will notice** department names as they are stored, not the three short
+  names the form used to show.

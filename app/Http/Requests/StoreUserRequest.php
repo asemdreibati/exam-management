@@ -26,7 +26,9 @@ class StoreUserRequest extends FormRequest
         return [
             'email' => 'required|unique:users,email',/*email:rfc,dns|unique:users*/
             'username' => 'required|unique:users,username',
-            'role' => 'required'
+            'role' => 'required',
+            'faculty_id' => 'required|exists:faculties,id',
+            'department_id' => 'nullable|exists:departments,id',
         ];
     }
 }

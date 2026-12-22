@@ -97,23 +97,12 @@
                 </div>
                 <div class="mb-3">
                     <label for="department_id" class="form-label">القسم :</label>
-                    <div class="d-flex">
-                      <label for="programming">
-                        <input type="radio" id="programming"
-                        name="department_id" value="1"
-                        class='toggler-wrapper style-4'/>برمجيات
-                      </label>
-                      <label for="two">
-                        <input type="radio" id="network" 
-                        name="department_id" value="2"
-                        class='toggler-wrapper style-4'/>شبكات
-                      </label>
-                      <label for="two">
-                        <input type="radio" id="artifialIntellegence" 
-                        name="department_id" value="3"
-                        class='toggler-wrapper style-4'/>ذكاء صنعي
-                      </label>
-                    </div>
+                    <select class="form-control" name="department_id">
+                        <option value="">لا يوجد</option>
+                        @foreach (App\Models\Department::all() as $department)
+                            <option value="{{ $department->id }}" @selected(old('department_id') == $department->id)>{{ $department->name }}</option>
+                        @endforeach
+                    </select>
                     @if ($errors->has('department_id'))
                     <span class="text-danger text-left">{{ $errors->first('department_id') }}</span>
                     @endif

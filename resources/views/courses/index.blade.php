@@ -80,7 +80,7 @@
                                 <td>{{ $course->semester }}</td>
                                 <td>
                                     @foreach ($course->departments()->get() as $department)
-                                        <span class="badge bg-{{ ($department->id==1)?'secondary':'' }}{{ ($department->id==2)?'primary':'' }}{{ ($department->id==3)?'info':'' }}">{{ $department->name }}</span>
+                                        <span class="badge bg-{{ [1 => 'secondary', 2 => 'primary', 3 => 'info'][$department->id] ?? 'dark' }}">{{ $department->name }}</span>
                                     @endforeach
                                 </td>
                                 <td><span class="badge bg-success">{{ $course->faculty->name }}</span></td>

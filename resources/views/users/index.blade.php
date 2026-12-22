@@ -71,7 +71,7 @@
                 </div>
             </form>
         {{-- search in laravel Req-Res --}}
-            @if(count($users) && (Auth::user()->username == "admin" || Auth::user()->temporary_role == "عميد"))
+            @if(count($users) && Auth::user()->isAdmin())
             <div class="col-lg-6 col-md-6 col-sm-6 col-xs-6 set-observations" style="direction: rtl;float:right">
                 <form method="post" class="row g-3"  style="margin-top: 15px;" action="{{ route('users.setObservations') }}">
                     @method('patch')
@@ -143,7 +143,7 @@
                     <th scope="col" width="6%">@sortablelink('department_id',"القسم")</th>
                     <th scope="col" width="5%">@sortablelink('city',"المدينة")</th>
                     <th scope="col" width="5%">@sortablelink('number_of_observation'," المراقبات")</th>
-                    @if(Auth::user()->username == "admin" || Auth::user()->temporary_role == "عميد")
+                    @if(Auth::user()->isAdmin())
                         <th scope="col" width="5%">الفعالية</th>
                     @endif
                     <th scope="col" width="15%">المواد التي يدرسها</th>
@@ -190,7 +190,7 @@
                                 <td>
                                     <span class="badge bg-secondary">{{$user->number_of_observation}}</span>
                                 </td>
-                                @if(Auth::user()->username == "admin" || Auth::user()->temporary_role == "عميد")
+                                @if(Auth::user()->isAdmin())
                                 <td style="display: flex;">
                                     <form id="isActiveForm{{ $user->id }}" method="post" action="{{ route('users.isActive', $user->id) }}">
                                         @method('patch')
