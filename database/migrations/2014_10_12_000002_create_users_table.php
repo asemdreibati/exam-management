@@ -22,7 +22,7 @@ class CreateUsersTable extends Migration
             $table->integer('number_of_observation')->default(8);
             $table->string('role')->nullable(true);
             $table->string('temporary_role')->nullable(true);
-            $table->string('city')->default("اللاذفية");
+            $table->string('city')->default('');
             $table->integer('is_active')->default(1);
             $table->string('property')->nullable();//  7/12/2022
             $table->unsignedBigInteger('department_id')->nullable(true);//for does not miss importing data

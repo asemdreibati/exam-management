@@ -170,3 +170,9 @@ engine.
 - **Times only work in UTC.** `DistributionWriter` adds two `strtotime()`
   timestamps and the pages print times with `gmdate(strtotime())`. Both are right
   only while `config/app.php` uses the `UTC` timezone.
+- **The font is commercial.** `public/assets/fonts/TheSansArab-*.ttf` say
+  "Published by LucasFonts. All rights reserved", and the project holds no licence
+  for them. Its address is also relative, so only pages directly below the root,
+  such as `/users`, find it; all others use the font of the visitor's system.
+  *Possible fix:* a free Arabic font such as Noto Sans Arabic or Cairo (SIL Open
+  Font License), linked with `asset()`. That changes how the pages look.

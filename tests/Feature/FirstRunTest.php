@@ -46,6 +46,8 @@ class FirstRunTest extends TestCase
         $this->assertTrue($admin->isAdmin());
         $this->assertTrue($admin->faculty->is($faculty));
         $this->assertTrue(Hash::check('first-secret', $admin->password));
+        $this->assertSame('', $admin->city);
+        $this->actingAs($admin)->get('/users')->assertOk()->assertSee('أعضاء كلية الهندسة')->assertDontSee('المعلوماتية');
     }
 
     public function test_setup_generates_a_password_when_none_is_given(): void

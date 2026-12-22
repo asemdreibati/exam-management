@@ -561,3 +561,11 @@ Found by installing the project from scratch on PHP 8.3 and MariaDB. Details in
   the login page for a second copy of its stylesheet. The server starts the whole
   application to answer each of these with "not found", so every page cost two or
   three extra requests. No visible change.
+
+### 2026-12-22: no names of another faculty in a new installation
+
+- The first admin of a new installation got a misspelled Latakia as their city,
+  because that was the default of the column. It is empty now. Existing databases
+  keep their default; every form asks for the city anyway.
+- The dialog with the names of all members was titled with one particular faculty.
+  It shows the faculty of the installation.
