@@ -547,3 +547,10 @@ Found by installing the project from scratch on PHP 8.3 and MariaDB. Details in
 - A test opens every page and fails if one contains a password hash or a token.
 - **Operators:** the passwords have to be changed anyway because of the published
   dumps (see "Actions needed outside the code"); do it after this update.
+
+### 2026-12-22: no warning on PHP 8.5
+
+- `config/database.php` used a constant that PHP 8.5 deprecates. The configuration
+  is read before Laravel handles errors, so on a server that displays them the
+  warning would have been printed above every page. The new name is used there.
+- The tests now name the source of a deprecation instead of only counting it.
