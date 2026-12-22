@@ -20,16 +20,9 @@ days) is affected.
    `php artisan exam:setup` creates the faculty, its departments and the first
    admin, and every page works before the first rotation exists. Still missing: a
    page for adding or renaming faculties and departments later.
-2. **A session may be refused or get the wrong year.** A new rotation always
-   gets the current calendar year, and each of the three fixed names can be used
-   once a year. When January's session is created in December, it is refused if
-   this year's first-semester rotation was created in the same calendar year;
-   otherwise it is stored with the old year. Neither can be corrected later
-   (`RotationsController::create` and `store`).
-3. **A rotation cannot be edited.** `RotationsController::update` starts with a
-   live `dd()`. Behind it, the submitted faculty id is used as a validation rule,
-   and the year is required although the form never sends it. The edit button is
-   commented out.
+2. ~~**A session may be refused or get the wrong year.**~~ Fixed 2026-12-22: the
+   admin enters the name and the year.
+3. ~~**A rotation cannot be edited.**~~ Fixed 2026-12-22.
 4. **After the distribution, the interface cannot move or add one exam** without
    resetting the rooms and every staff assignment. The course page shows date,
    time and duration as read-only.

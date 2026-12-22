@@ -17,63 +17,9 @@
             <form method="post" action="{{ route('rotations.update', $rotation->id) }}">
                 @method('patch')
                 @csrf
-                <div class="mb-3">
-                    <label for="name" class="form-label">أسم الدورة :</label>
-                    <select class="form-control" name="name" class="form-control" value="{{ $rotation->name }}" required>
-                            <option value='الدورة الفصلية الأولى'>الدورة الفصلية الأولى</option>
-                            <option value='الدورة الفصلية الثانية'>الدورة الفصلية الثانية</option>
-                            <option value='الدورة الفصلية الثالة'>الدورة الفصلية الثالثة</option>
-                    </select>
-                    @if ($errors->has('name'))
-                        <span class="text-danger text-left">{{ $errors->first('name') }}</span>
-                    @endif
-                </div>
-                <div class="mb-3">
-                    <label for="year" class="form-label">السنة :</label>
-                    <input value="{{ $rotation->year }}"
-                        type="number"
-                        class="form-control"
-                        name="year"
-                        placeholder="year" required disabled>
-                    @if ($errors->has('year'))
-                        <span class="text-danger text-left">{{ $errors->first('year') }}</span>
-                    @endif
-                </div>
-                <div class="mb-3">
-                    <label for="start_date" class="form-label">تاريخ بداية الدورة :</label>
-                    <input class="date_picker_start form-control" onclick="date_picker_start()" 
-                        value="{{ $rotation->start_date }}"
-                        type="date"
-                        name="start_date"
-                        placeholder="start_date">
-                    @if ($errors->has('start_date'))
-                        <span class="text-danger text-left">{{ $errors->first('start_date') }}</span>
-                    @endif
-                </div>
-                <div class="mb-3">
-                    <label for="end_date" class="form-label">تاريخ نهاية الدورة :</label>
-                    <input class="date_picker_end form-control" onclick="date_picker_end()" 
-                        value="{{ $rotation->end_date }}"
-                        type="date"
-                        name="end_date"
-                        placeholder="end_date">
-                    @if ($errors->has('end_date'))
-                        <span class="text-danger text-left">{{ $errors->first('end_date') }}</span>
-                    @endif
-                </div>
-                <div class="mb-3">
-                    <label for="faculty_id" class="form-label">الكلية :</label>
-                    <select class="form-control" name="faculty_id" class="form-control" required>
-                        @foreach (App\Models\Faculty::toBase()->get() as $faculty)
-                            <option value='{{ $faculty->id }}' {{ ($rotation->faculty->id == $faculty->id) ? 'selected': '' }}>{{ $faculty->name }}</option>
-                        @endforeach
-                    </select>
-                    @if ($errors->has('faculty_id'))
-                        <span class="text-danger text-left">{{ $errors->first('faculty_id') }}</span>
-                    @endif
-                </div>
+                @include('Rotations.form_fields')
                 <button type="submit" class="btn btn-primary">تعديل</button>
-                <a href="{{ route('rotations.index') }}" class="btn btn-default">إلغاء</button>
+                <a href="{{ route('rotations.index') }}" class="btn btn-default">إلغاء</a>
             </form>
         </div>
 

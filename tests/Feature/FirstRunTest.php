@@ -99,7 +99,8 @@ class FirstRunTest extends TestCase
         $this->post('/users/create', ['email' => 'member@example.com', 'username' => 'member', 'password' => 'member-secret', 'role' => 'مهندس', 'temporary_role' => '', 'faculty_id' => $facultyId, 'department_id' => $departmentId, 'number_of_observation' => 5, 'city' => 'City', 'property' => '1'])
             ->assertRedirect('/users');
         $this->get('/rotations/create')->assertOk();
-        $this->post('/rotations/create', ['name' => 'الدورة الفصلية الأولى', 'start_date' => '2027-01-10', 'end_date' => '2027-01-30', 'faculty_id' => $facultyId]);
+        $this->post('/rotations/create', ['name' => 'الدورة الفصلية الأولى', 'start_date' => '2027-01-10', 'end_date' => '2027-01-30', 'year' => 2027, 'faculty_id' => $facultyId])
+            ->assertRedirect('/rotations/index');
 
         $this->assertSame('R1', Room::sole()->room_name);
         $this->assertSame([$departmentId], Course::sole()->departments->pluck('id')->all());

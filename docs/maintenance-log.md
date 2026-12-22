@@ -321,3 +321,18 @@ Found by installing the project from scratch on PHP 8.3 and MariaDB. Details in
 - Deleting the last admin, or changing their temporary role to one without
   admin rights, is refused with a message. Either used to leave a system nobody
   could manage, with no way back except the database.
+
+### 2026-12-22: rotations with any name and year, and editing them
+
+- A new rotation always got the current calendar year and one of three fixed
+  names. January's session created in December was therefore refused or stored
+  under the old year. The name is now free text (the three names are
+  suggestions) and the year is a field, filled in from the start date. A name can
+  still be used only once a year, and a year can hold any number of rotations.
+- Editing works again. `update` still held a debugging `dd()`, a validation rule
+  that could never pass, and a year field the browser did not send; the edit
+  button had been commented out. New dates are refused when they would leave
+  exams of the program outside the rotation.
+- Both forms share `Rotations/form_fields.blade.php` and `RotationRequest`.
+- **Users will notice** the edit button in the list of rotations, and that the
+  start date may now be in the past.

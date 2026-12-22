@@ -19,66 +19,7 @@
             </div>
             <form method="POST" action="{{route('rotations.store')}}">
                 @csrf
-                @php
-
-                @endphp
-                <div class="mb-3">
-                    <label for="name" class="form-label">أسم الدورة :</label>
-                    <select class="form-control" name="name" class="form-control" required>
-                        @foreach ($insertion_enabled_rotation as $rot)
-                            <option value='{{ $rot }}'>{{ $rot }}</option>
-                        @endforeach
-                    </select>
-                    @if ($errors->has('name'))
-                        <span class="text-danger text-left">{{ $errors->first('name') }}</span>
-                    @endif
-                </div>
-                {{-- @dd(date('Y-m-d')) --}}
-                <div class="mb-3">
-                    <label for="start_date" class="form-label">تاريخ بداية الدورة :</label>
-                    <input class="date_picker_start form-control" onclick="date_picker_start()" 
-                        value="{{ old('start_date') }}"
-                        type="date"
-                        name="start_date"
-                        placeholder="start_date" required>
-                    @if ($errors->has('start_date'))
-                        <span class="text-danger text-left">{{ $errors->first('start_date') }}</span>
-                    @endif
-                </div>
-                <div class="mb-3">
-                    <label for="end_date" class="form-label">تاريخ نهاية الدورة :</label>
-                    <input class="date_picker_end form-control" onclick="date_picker_end()" 
-                        value="{{ old('end_date') }}"
-                        type="date"
-                        name="end_date"
-                        placeholder="end_date" required>
-                    @if ($errors->has('end_date'))
-                        <span class="text-danger text-left">{{ $errors->first('end_date') }}</span>
-                    @endif
-                </div>
-                <div class="mb-3">
-                    <label for="year" class="form-label">السنة :</label>
-                    <input value="{{ date('Y') }}"
-                    {{-- this value does not transfer to the rotation controller propaply because we use POST Mothod --}}
-                        type="number"
-                        class="form-control"
-                        name="year"
-                        placeholder="year" required disabled>
-                    @if ($errors->has('year'))
-                        <span class="text-danger text-left">{{ $errors->first('year') }}</span>
-                    @endif
-                </div>
-                <div class="mb-3">
-                    <label for="faculty_id" class="form-label">الكلية :</label>
-                    <select class="form-control" name="faculty_id" class="form-control" required>
-                        @foreach (App\Models\Faculty::toBase()->get() as $faculty)
-                            <option value='{{ $faculty->id }}'>{{ $faculty->name }}</option>
-                        @endforeach
-                    </select>
-                    @if ($errors->has('faculty_id'))
-                        <span class="text-danger text-left">{{ $errors->first('faculty_id') }}</span>
-                    @endif
-                </div>
+                @include('Rotations.form_fields', ['rotation' => null])
                 <button type="submit" class="btn btn-primary">حفظ</button>
             </form>
         </div>

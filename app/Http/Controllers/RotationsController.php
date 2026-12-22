@@ -4,9 +4,8 @@ namespace App\Http\Controllers;
 use App\Models\Rotation;
 use App\Models\Room;
 use App\Models\User;
+use App\Http\Requests\RotationRequest;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
-use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\MaxMinRoomsCapacity\Stock;
 use App\Services\Distribution\MemberRole;
@@ -107,147 +106,38 @@ public function distributeMembersOfFaculty(Rotation $rotation, MembersDistributo
 // }
 
 //distributeMembersOfFaculty
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
 
     public function index()
-    {//$x=NULL;$x='2000'-'1997';dd($x);
-
-        //$has_program=User::with('rooms','rotations')->get();
-        //dd($has_program);
-        $existing_rotation=Rotation::where('year',date("Y"))->pluck('year','name')->map(function($i){
-            return $i;
-        })->toArray();
-        $count_existing_rotation=count($existing_rotation);
-        $rotations = Rotation::orderBy('id','DESC')->get();
-        list($all_rotations_table, $observations_number_in_latest_rotation)=Stock::calcInfoForEachRotationForSpecificuser(auth()->user());
-        return view('Rotations.index', compact('rotations','count_existing_rotation','observations_number_in_latest_rotation'));
+    {
+        return view('Rotations.index', ['rotations' => Rotation::orderBy('id','DESC')->get()]);
     }
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
+
     public function create()
     {
-        $existing_rotation=Rotation::where('year',date("Y"))->pluck(/*'year',*/'name')->map(function($i){
-            return $i;
-        })->toArray();
-        $general_rotations=['الدورة الفصلية الأولى','الدورة الفصلية الثانية','الدورة الفصلية الثالثة'];
-        $insertion_enabled_rotation = array_diff($general_rotations, $existing_rotation);
-
-        return view('Rotations.create',compact('insertion_enabled_rotation'));
+        return view('Rotations.create');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
-    public function store(Request $request)
-    {    //dd($request['year']);
-        $request['year']=(int)date('Y');
-        //dd($request['year']);
-        $this->validate($request,[
-            'name' => [
-                'required',
-                Rule::unique('rotations')//verify that the name with year don't repated (both are unique)
-                       ->where('year', $request['year'])
-            ],
-            //'year' => 'required',
-            'start_date' => 'required|date',
-            'end_date' => 'required|date|after:start_date',
-            'faculty_id' => 'required'
-        ],[
-            'name.unique'=>'اسم الدورة موجود في السنة المحددة'
-        ]);
-        Rotation::create(
-            [
-                'name'=> $request->name,
-                'year'=> $request->year,
-                'start_date'=> $request->start_date,
-                'end_date'=> $request->end_date,
-                'faculty_id' => $request->faculty_id
-            ]
-        );
+    public function store(RotationRequest $request)
+    {
+        Rotation::create($request->validated());
+
         return redirect()->route('rotations.index')
             ->withSuccess(__('rotation created successfully.'));
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  \App\Models\rotation  $rotation
-     * @return \Illuminate\Http\Response
-     */
     public function edit(Rotation $rotation)
     {
-        // dd($rotation->coursesProgram()->wherePivot('course_id','>',1)->where('semester',1)
-        // ->get()
-        // ->toArray());
         return view('Rotations.edit', ['rotation' => $rotation]);
     }
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \App\Models\rotation  $rotation
-     * @return \Illuminate\Http\Response
-     */
-    public function update(Request $request, Rotation $rotation)
+    public function update(RotationRequest $request, Rotation $rotation)
     {
-        dd($rotation);
-        $this->validate($request,[
-            'name' => [
-                'required',
-                Rule::unique("rotations")->where(function ($query) use ($rotation) {
-                        return $query->where(
-                            [
-                                ["year", "=", $rotation->year]
-                            ]
-                        );
-                    })->ignore($rotation->id)//verify that the name with year don't repated (both are unique)(unique for escape comparing this routation)
-            ],
-            'year' => [
-                'required',
-                Rule::unique("rotations")->where(function ($query) use ($rotation) {
-                    return $query->where(
-                        [
-                            ["name", "=", $rotation->name]
-                        ]
-                    );
-                })->ignore($rotation->id)//verify that the name with year don't repated (both are unique)(unique for escape comparing this routation)
-            ],
-            'start_date' => 'required|date',
-            'end_date' => 'required|date|after:start_date',
-            'faculty_id' => $request->faculty_id
-        ],[
-            'name.unique'=>'هذه السنة موجوده تتضمن الدورة المحددة',
-            'year.unique'=>'هذه الدوره موجوده في السنة المحددة'
-        ]);
-        $this->validate($request,[
-            'name' => 'required']);
-        if($rotation->update($request->all())){
-            return redirect()->route('rotations.index')
-            ->withSuccess(__('rotation updated successfully.'));
-        }else{
-            return redirect()->route('rotations.index')
-            ->withDanger(__('faild updated rotation.'));
-        }
+        $rotation->update($request->validated());
 
+        return redirect()->route('rotations.index')
+            ->withSuccess(__('rotation updated successfully.'));
     }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  \App\Models\rotation  $rotation
-     * @return \Illuminate\Http\Response
-     */
     public function destroy(Rotation $rotation)
     {
         $rotation->delete();
