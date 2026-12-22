@@ -2,8 +2,10 @@
 
 namespace Tests\Feature;
 
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 class ExistingDatabaseMigrationTest extends TestCase
@@ -20,5 +22,24 @@ class ExistingDatabaseMigrationTest extends TestCase
 
         $this->assertDatabaseHas('migrations', ['migration' => $migration]);
         $this->assertDatabaseHas('permissions', ['name' => 'kept']);
+    }
+
+    public function test_a_database_without_the_unique_keys_gets_them(): void
+    {
+        if (DB::getDriverName() !== 'sqlite') {
+            $this->markTestSkipped('MySQL and MariaDB cannot take back a change to the tables after the test.');
+        }
+
+        $keys = ['course_rotation' => ['rotation_id', 'course_id'], 'course_room_rotation' => ['rotation_id', 'course_id', 'room_id']];
+        foreach ($keys as $table => $columns) {
+            Schema::table($table, fn (Blueprint $blueprint) => $blueprint->dropUnique($columns));
+        }
+        DB::table('migrations')->where('migration', '2026_12_22_000000_add_unique_keys_for_foreign_keys')->delete();
+
+        $this->artisan('migrate')->assertSuccessful();
+
+        foreach ($keys as $table => $columns) {
+            $this->assertTrue(Schema::hasIndex($table, $columns, 'unique'), $table);
+        }
     }
 }

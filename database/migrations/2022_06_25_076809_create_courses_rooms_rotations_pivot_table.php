@@ -23,6 +23,8 @@ class CreateCoursesRoomsRotationsPivotTable extends Migration
             //$table->foreign('rotation_id')->references('rotation_id')->on('course_rotation')->onDelete('cascade')->onUpdate('cascade');
             $table->foreign(['rotation_id','course_id'])->references(['rotation_id','course_id'])->on('course_rotation')->onDelete('cascade')->onUpdate('cascade');
             $table->primary(['course_id','room_id','rotation_id'],'distribution_of_students_to_the_rooms');
+            // For the foreign key of course_room_rotation_user, see course_rotation.
+            $table->unique(['rotation_id','course_id','room_id']);
         });
     }
 

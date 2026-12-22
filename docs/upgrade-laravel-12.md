@@ -72,15 +72,15 @@ MariaDB 10.11 (`--no-dev`, `APP_DEBUG=false`, cached config, routes and views).
    ```
    composer install --no-dev --optimize-autoloader
    rm -f bootstrap/cache/*.php          # cached package/provider lists from Laravel 8
-   php artisan migrate                  # an existing database only records the permission tables migration
+   php artisan migrate                  # an existing database records the permission tables migration and gets two unique keys
    php artisan optimize:clear
    ```
 3. If you cache config or routes in production, rebuild them:
    `php artisan config:cache && php artisan route:cache`.
 4. Log in and run one distribution on a copy of production data to confirm.
 
-Rollback: redeploy the previous commit and run `composer install` again. There
-are no database changes to undo.
+Rollback: redeploy the previous commit and run `composer install` again. The two
+unique keys can stay; the earlier code works with them.
 
 ## Corrections (2026-12-22)
 

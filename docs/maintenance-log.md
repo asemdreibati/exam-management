@@ -512,3 +512,14 @@ Found by installing the project from scratch on PHP 8.3 and MariaDB. Details in
   called `exam_tests`. The name is fixed because the tests empty the database.
   The 226 recorded distributions are left out there; see
   [known-issues.md](known-issues.md#7-the-order-of-exams-at-the-same-time-is-not-fixed).
+
+### 2026-12-22: the database can be created on MySQL 8.4
+
+- `php artisan migrate` stopped halfway on MySQL 8.4 (error 6125). Two foreign keys
+  refer to columns that were unique only in another order, which MySQL refuses
+  since that version. MariaDB and older MySQL versions accept it. The migrations
+  create the missing unique keys now.
+- **Operators:** run `php artisan migrate` after updating. It adds the two keys to
+  an existing database, which works without them but could not be moved to
+  MySQL 8.4: loading its dump there stopped with the same error. On a copy of the
+  existing database, the distribution returned the same result before and after.

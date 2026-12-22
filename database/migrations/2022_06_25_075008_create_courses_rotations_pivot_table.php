@@ -23,6 +23,8 @@ class CreateCoursesRotationsPivotTable extends Migration
             $table->unsignedBigInteger('rotation_id');
             $table->foreign('rotation_id')->references('id')->on('rotations')->onDelete('cascade')->onUpdate('cascade');
             $table->primary(['course_id','rotation_id'],'insert_courses_into_program');
+            // The foreign keys of the next tables refer to it. MySQL 8.4 requires a unique key with the same columns.
+            $table->unique(['rotation_id','course_id']);
         });
     }
 
