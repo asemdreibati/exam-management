@@ -872,6 +872,8 @@ Commit: `e3c5ca2`
 
 ### 2026-12-22: docs brought in line with the code
 
+Commit: `7be4d9c`
+
 - The table in [accounts.md](accounts.md#who-may-do-what) said that members see only
   their own data. Every member can see the email address, role and assignments of all
   others, also as an Excel file, as in the original application.
@@ -879,3 +881,15 @@ Commit: `e3c5ca2`
   what to change if not.
 - Every entry of this log names its commit now. Closed known issue 20 and added the
   scripts that need the Internet.
+
+### 2026-12-22: check of the whole application after these changes
+
+- Walked through the application in a browser, from an empty database to an empty
+  one: setup, rooms, courses, members, rotation, exams, seats, objections, staff,
+  replacing an observer, Excel file, resets, deleting. All 45 steps work, with the
+  same result on MySQL 8.4 and MariaDB 10.11 and without script errors.
+- All tests pass, here and on GitHub (PHP 8.2 to 8.5, SQLite, MySQL 8.4 and MariaDB
+  10.4): 279, and 226 recorded distributions on SQLite. The recorded distributions
+  did not change in this round.
+- **Not done:** an independent security test. It should come before the application
+  can be reached from the Internet.
