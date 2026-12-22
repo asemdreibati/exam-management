@@ -154,7 +154,7 @@
                                     <tr style="position: relative;top:-1px;">
                                         <td>
                                         {{-- <label class="toggler-wrapper style-4"> --}}
-                                            @if($room->is_active)
+                                            @if($room->is_active || in_array($room->id, $rooms_this_course)){{-- a room without a box would leave the exam when the page is saved --}}
                                                 <input type="checkbox"
                                                 name="rooms[{{ $room->id }}]"
                                                 value="{{ $room->id }}"
@@ -169,9 +169,10 @@
                       {{--  {{ count($rotation->rooms()->toBase()->get())? 'disabled': '' }}--}}{{-- added --}}
                                                 {{(!in_array($room->id, $rooms_this_course) && ! in_array($room->id, $common_rooms_ids) && $occupied_number_of_students_in_this_course === $entered_students_number)? 'disabled': '' }}
                                                 >
-                                            @else
-                                                <img id="img_warning" src="{{ asset('images/warning.png') }}" alt="danger" style="margin-left:10px; width: 25px;height: 25px;">
                                             @endif
+                                            @unless($room->is_active)
+                                                <img id="img_warning" src="{{ asset('images/warning.png') }}" alt="غير مفعّلة" title="القاعة غير مفعّلة" style="margin-left:10px; width: 25px;height: 25px;">
+                                            @endunless
                                         </td>
                                         <td>{{ $room->room_name }}</td>
                                             <td>

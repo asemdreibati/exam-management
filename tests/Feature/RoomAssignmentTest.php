@@ -183,6 +183,26 @@ class RoomAssignmentTest extends TestCase
         $this->assertSame(['roomheads head', 'secertaries secretary', 'observers observer'], $this->boxes('C', 'R1', 'checked'));
     }
 
+    public function test_an_exam_keeps_a_room_that_is_switched_off_later(): void
+    {
+        $before = $this->assignments();
+        DB::table('rooms')->where('id', $this->rooms['R1'])->update(['is_active' => 0]);
+        $boxes = function (string $course, string $state) {
+            $html = $this->get("/rotations/{$this->rotation->id}/course/{$this->courses[$course]}/edit")->assertOk()->getContent();
+            preg_match_all("/<input[^>]*name=\"rooms\[(\d+)\]\"[^>]*$state/", $html, $found);
+
+            return array_map('intval', $found[1]);
+        };
+
+        $this->assertSame([$this->rooms['R1']], $boxes('A', 'checked'));
+        $this->assertNotContains($this->rooms['R1'], $boxes('C', ''));
+
+        // An admin adds a room and leaves the others as the page shows them.
+        $this->chooseRooms('A', [...$boxes('A', 'checked'), $this->rooms['R4']])->assertSessionHas('success');
+        $this->assertSame(['2026 A R4' => '0 students'], array_diff_assoc($this->assignments(), $before));
+        $this->assertSame([], array_diff_assoc($before, $this->assignments()));
+    }
+
     public function test_an_exam_keeps_at_least_one_room(): void
     {
         $before = $this->assignments();

@@ -746,3 +746,10 @@ a course that is missing here puts a doctor into the exam of their own course.
 
 - The form for changing a password and its first field had the same id. A click on
   "كلمة المرور الجديدة" now goes to the field, and screen readers read it out.
+
+### 2026-12-22: a switched-off room stays in its exams until it is unticked
+
+- The page with the rooms of an exam showed a warning sign instead of a box for a
+  room that is switched off. If the exam used that room, saving the page removed it
+  with its students and staff, although the admin had only added another room. The
+  room keeps its ticked box now, next to the sign.
