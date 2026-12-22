@@ -32,11 +32,9 @@ days) is affected.
 
 ### Wrong results reported as success
 
-6. **Students can be left without a seat** when the rooms free at that time are
-   too small, and the distribution still reports success. Only the exam's own
-   edit page shows it. (Leaving students out although the building has seats for
-   them: fixed 2026-12-22, see [seating.md](seating.md).)
-   *Existing data:* all 18,896 exam places have a seat.
+6. ~~**Students can be left without a seat.**~~ Fixed 2026-12-22: everyone gets a
+   seat when the building has one, and otherwise the exams are named with the
+   number of students left out. See [seating.md](seating.md).
 7. ~~**Two overlapping exams can be seated in the same rooms.**~~ Fixed
    2026-12-22: one rule for "at the same time", using the duration of both exams.
 8. **Replacing a member is not checked.** The room page accepts someone who is

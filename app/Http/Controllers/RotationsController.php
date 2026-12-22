@@ -23,8 +23,15 @@ class RotationsController extends Controller
     {
         $seating->seat($rotation);
 
-        return redirect("/rotations/$rotation->id/show")
-            ->withSuccess(__('You have successfully distribute all students to the sutable rooms'));
+        $page = redirect("/rotations/$rotation->id/show");
+        $shortages = $seating->shortages($rotation);
+        if ($shortages->isNotEmpty()) {
+            $exams = $shortages->map(fn ($exam) => "$exam->course_name ($exam->missing)")->join('، ');
+
+            return $page->withWarning("القاعات لا تتسع لجميع الطلاب. عدد من بقي بلا مقعد في كل مقرر: $exams. فعّل قاعات أخرى أو انقل بعض الامتحانات إلى وقت آخر، ثم اضغط «تهيئة القاعات» وأعد التوزيع.");
+        }
+
+        return $page->withSuccess(__('You have successfully distribute all students to the sutable rooms'));
     }
 
 //distributeMembersOfFaculty

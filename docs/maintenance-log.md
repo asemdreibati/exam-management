@@ -358,3 +358,9 @@ Found by installing the project from scratch on PHP 8.3 and MariaDB. Details in
   seats they already had, with 7 queries instead of 6,385 (5.1 s → 0.02 s). On 600
   random programs, no room is double-booked and the students without a seat drop
   from 98,698 to 81,359 (these programs are overcrowded on purpose).
+
+### 2026-12-22: exams without enough seats are named
+
+- The distribution of students always reported success, even with students left
+  without a seat. It now warns, naming each exam and how many are left out, and
+  says what to do.

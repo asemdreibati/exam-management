@@ -5,6 +5,7 @@ namespace App\Services\Seating;
 use App\Http\Controllers\MaxMinRoomsCapacity\Stock;
 use App\Models\Room;
 use App\Models\Rotation;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -49,6 +50,30 @@ final class StudentSeating
                 DB::table('course_room_rotation')->insert($chunk);
             }
         });
+    }
+
+    /**
+     * Exams with more students than seats, in the order they are held.
+     *
+     * @return Collection<int, object{id: int, course_name: string, missing: int}>
+     */
+    public function shortages(Rotation $rotation): Collection
+    {
+        $seats = DB::table('course_room_rotation')
+            ->where('rotation_id', $rotation->id)
+            ->groupBy('course_id')
+            ->selectRaw('course_id, SUM(num_student_in_room) as taken');
+
+        return DB::table('course_rotation')
+            ->join('courses', 'courses.id', '=', 'course_rotation.course_id')
+            ->leftJoinSub($seats, 'seats', 'seats.course_id', '=', 'course_rotation.course_id')
+            ->where('course_rotation.rotation_id', $rotation->id)
+            ->whereRaw('course_rotation.students_number > COALESCE(seats.taken, 0)')
+            ->orderBy('course_rotation.date')
+            ->orderBy('course_rotation.time')
+            ->orderBy('courses.id')
+            ->selectRaw('courses.id, courses.course_name, course_rotation.students_number - COALESCE(seats.taken, 0) as missing')
+            ->get();
     }
 
     /**

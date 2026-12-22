@@ -126,6 +126,30 @@ class StudentSeatingTest extends TestCase
         $this->assertSame(['Algebra' => ['R2' => 30]], $this->seat());
     }
 
+    public function test_exams_without_enough_seats_are_named_with_the_number_left_out(): void
+    {
+        $this->rooms(['R1' => [30, 10]]);
+        $this->exam('Algebra', students: 40);
+        $this->exam('Physics', students: 25);
+        $this->exam('History', students: 52, date: '2027-01-10');
+        $this->exam('Biology', students: 30, date: '2027-01-12');
+
+        $this->assertSame(['Algebra' => ['R1' => 40], 'Biology' => ['R1' => 30], 'History' => ['R1' => 40]], collect($this->seat())->sortKeys()->all());
+
+        $this->get("/rotations/{$this->rotation->id}/show")->assertOk()
+            ->assertSee('History (12)، Physics (25).')
+            ->assertDontSee('successfully');
+    }
+
+    public function test_success_is_reported_when_everyone_has_a_seat(): void
+    {
+        $this->rooms(['R1' => [30, 10]]);
+        $this->exam('Algebra', students: 40);
+        $this->seat();
+
+        $this->get("/rotations/{$this->rotation->id}/show")->assertOk()->assertSee('successfully')->assertDontSee('Algebra (');
+    }
+
     public function test_seating_again_replaces_the_earlier_seats_of_this_rotation_only(): void
     {
         $this->rooms(['R1' => [30, null], 'R2' => [30, null]]);
