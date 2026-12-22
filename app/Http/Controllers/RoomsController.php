@@ -1,7 +1,7 @@
 <?php
 
 namespace App\Http\Controllers;
-use App\Models\room;
+use App\Models\Room;
 use Illuminate\Http\Request;
 
 class RoomsController extends Controller
@@ -13,7 +13,7 @@ class RoomsController extends Controller
      */
     public function index()
     {
-        $rooms = room::orderBy('id')->get();
+        $rooms = Room::orderBy('id')->get();
         return view('rooms.index', compact('rooms'));
     }
 
@@ -57,7 +57,7 @@ class RoomsController extends Controller
         ],[
             'room_name.unique'=>'the name of room already exist'
         ]);
-        room::create(
+        Room::create(
             [
                 'room_name'=> $request->room_name,
                 'capacity'=> $request->capacity,
