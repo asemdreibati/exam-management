@@ -109,13 +109,30 @@ runs; those earlier assignments broke the rules.
 1. **Change the exposed passwords.** The SQL dumps with password hashes are
    still in the git history of both this repository and
    `aliabodaraa/Exam_Managment_`. Everyone in them should change their password.
-2. **Purge the dumps from history** (optional but recommended), keeping all
-   commit authors:
+2. **Purge the dumps from history**, keeping all commit authors (corrected
+   2026-12-22). Every published branch holds them, not only `new`, so all
+   branches must be rewritten together. In a fresh clone, with `git-filter-repo`
+   2.47 or newer:
    ```
-   git filter-repo --path data --invert-paths
-   git push --force origin new
+   git filter-repo --sensitive-data-removal --invert-paths --path data
+   git log --oneline --all -- data        # must print nothing
+   git push --force --mirror origin
    ```
-   Everyone with a clone must re-clone afterwards.
+   Stop if the first command reports an error: `--mirror` deletes branches on
+   GitHub that the clone does not have.
+   - Then ask GitHub Support to remove the cached views of the old commits;
+     until they do, anyone who knows a commit hash can still open it. Give them
+     the "First Changed Commit(s)" the tool printed, never the data itself.
+   - Delete every old clone and clone again. Pushing from an old clone brings
+     the dumps back.
+   - Commit hashes change, including those in this log.
+     `.git/filter-repo/commit-map` lists old and new hashes.
+   - `aliabodaraa/Exam_Managment_` held the same dumps when this copy was made in
+     October and needs the same.
+
+   Making the repository private until this is done stops further exposure.
+   The steps were rehearsed on a local copy: no dump left on either branch,
+   authors and current files unchanged.
 3. **Deploy on PHP 8.2 or newer** (Laravel 12; see
    [upgrade-laravel-12.md](upgrade-laravel-12.md)).
 4. **Run `php artisan migrate`.** Existing databases already have the
@@ -248,3 +265,19 @@ Found by installing the project from scratch on PHP 8.3 and MariaDB. Details in
   parses and the application boots (the suite itself was not run on 8.2).
 - **Operators:** run `composer install`, `php artisan migrate` and
   `php artisan optimize:clear`. The migration only adds its own record.
+
+### 2026-12-22: readiness review and open defects
+
+- Used the whole system in a browser from an empty database (create rooms,
+  courses and a rotation, seat students, choose and distribute members, export),
+  had a second, independent run try to disprove the findings, and recorded what
+  was confirmed as [open defects](known-issues.md#open-defects). Nothing in this
+  list is fixed yet.
+- Corrected statements in the docs that turned out to be wrong: an admin can add
+  extra observers by hand; missing roles are listed on the admin's home page;
+  the result of a distribution is not guaranteed to be the same on every
+  database; and the steps for purging the SQL dumps (section 5), which would have
+  left them in the history of the other branch.
+- Test coverage of `app/`, without the snapshot scenarios: 63% of lines overall,
+  93% of the distribution engine, 49% of the controllers.
+

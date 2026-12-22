@@ -95,7 +95,11 @@ php artisan migrate
 vendor/bin/phpunit   # in-memory SQLite, no database server needed
 ```
 
+A new database has no users yet, and no page creates the first one: a faculty,
+an admin and a rotation have to be inserted by hand
+([known issue 1](docs/known-issues.md#open-defects)).
+
 - [docs/distribution.md](docs/distribution.md): how member distribution works, its guarantees and tests, and how to change it safely.
 - [docs/upgrade-laravel-12.md](docs/upgrade-laravel-12.md): what the Laravel 8 → 12 upgrade changed and how to deploy it.
-- [docs/known-issues.md](docs/known-issues.md): limitations kept on purpose, with possible fixes.
+- [docs/known-issues.md](docs/known-issues.md): open defects, and limitations kept on purpose with possible fixes.
 - [docs/maintenance-log.md](docs/maintenance-log.md): the security, correctness and performance changes made in 2026, and actions needed outside the code.

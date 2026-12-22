@@ -103,7 +103,9 @@ They come from the original implementation and are kept as they were:
 
 The state behind rules 1–2 (`SelectionState`) carries over from one role's
 run to the next within one distribution, as it did in the original code.
-A distribution is deterministic: the same data always gives the same result.
+The solver itself is deterministic: the same input in the same order gives the
+same result. The order of exams held at the same time comes from the database
+and is not fixed (see [known-issues.md](known-issues.md)).
 
 ## Result shape
 
