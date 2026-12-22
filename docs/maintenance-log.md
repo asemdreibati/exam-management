@@ -304,3 +304,14 @@ Found by installing the project from scratch on PHP 8.3 and MariaDB. Details in
   every admin. Every admin now sees them.
 - **Users will notice** department names as they are stored, not the three short
   names the form used to show.
+
+### 2026-12-22: setup command for a new installation
+
+- `php artisan exam:setup` creates the faculty, its departments and the first
+  admin. Until now all three had to be inserted in the database by hand. It asks
+  for each value; `--faculty`, `--department`, `--username` and `--email` answer
+  in advance. The password is typed hidden, or generated and shown once when left
+  empty. It refuses to run when an admin already exists.
+- `FirstRunTest` goes from an empty database to the first rotation through the
+  same pages an admin uses.
+- **Operators:** nothing to do on an existing installation.

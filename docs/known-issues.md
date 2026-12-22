@@ -16,9 +16,10 @@ days) is affected.
 
 ### Blocks normal work
 
-1. **A new installation has no first admin.** The seeders are empty and no page
-   creates an admin or a faculty, so both have to be inserted in the database by
-   hand. (Pages failing until a rotation exists: fixed 2026-12-22.)
+1. ~~**A new installation cannot be used.**~~ Fixed 2026-12-22:
+   `php artisan exam:setup` creates the faculty, its departments and the first
+   admin, and every page works before the first rotation exists. Still missing: a
+   page for adding or renaming faculties and departments later.
 2. **A session may be refused or get the wrong year.** A new rotation always
    gets the current calendar year, and each of the three fixed names can be used
    once a year. When January's session is created in December, it is refused if

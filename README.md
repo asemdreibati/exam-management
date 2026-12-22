@@ -86,18 +86,20 @@ A **same-time group** holds the courses on the same date whose exams overlap. Se
 
 ---
 
-## 🧑‍💻 Development
+## 🧑‍💻 Installation and development
 
 ```
 composer install
 cp .env.example .env && php artisan key:generate
+# create an empty database and set DB_* in .env, then:
 php artisan migrate
-vendor/bin/phpunit   # in-memory SQLite, no database server needed
+php artisan exam:setup    # asks for the faculty, its departments and the first admin
+php artisan serve
+vendor/bin/phpunit        # in-memory SQLite, no database server needed
 ```
 
-A new database has no users yet, and no page creates the first one: a faculty,
-an admin and a rotation have to be inserted by hand
-([known issue 1](docs/known-issues.md#open-defects)).
+`exam:setup` works once, on an installation without an admin. Sign in with that
+admin, then add the rooms, the courses, the members and a rotation, in that order.
 
 - [docs/distribution.md](docs/distribution.md): how member distribution works, its guarantees and tests, and how to change it safely.
 - [docs/upgrade-laravel-12.md](docs/upgrade-laravel-12.md): what the Laravel 8 → 12 upgrade changed and how to deploy it.

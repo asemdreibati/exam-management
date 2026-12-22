@@ -8,6 +8,13 @@ use Illuminate\Database\Eloquent\Model;
 class Faculty extends Model
 {
     use HasFactory;
+
+    protected $fillable=[
+        'name',
+        'location',
+        'description'
+    ];
+
     public function courses(){//one to many between faculty & course
         return $this->hasMany(Course::class);
     }

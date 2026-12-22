@@ -6,6 +6,7 @@ use Laravel\Sanctum\HasApiTokens;
 use Spatie\Permission\Traits\HasRoles;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Kyslik\ColumnSortable\Sortable;
@@ -82,6 +83,14 @@ class User extends Authenticatable
     public function isAdmin(): bool
     {
         return in_array($this->temporary_role, self::ADMIN_TEMPORARY_ROLES, true);
+    }
+
+    /**
+     * Limit a query to the users for whom isAdmin() is true.
+     */
+    public function scopeAdmins(Builder $query): void
+    {
+        $query->whereIn('temporary_role', self::ADMIN_TEMPORARY_ROLES);
     }
 
     public function teaches(){
