@@ -191,7 +191,7 @@ class Stock extends Controller
                             $table['observations'][$i]['date']=$all_obseravation_info['date'];
                             $table['observations'][$i]['time']=$all_obseravation_info['time'];
                             if($all_obseravation_info['roleIn']==="RoomHead")
-                                $table['observations'][$i]['roleIn']="رئيس فاعة";
+                                $table['observations'][$i]['roleIn']="رئيس قاعة";
                             elseif($all_obseravation_info['roleIn']==="Secertary")
                                 $table['observations'][$i]['roleIn']="أمين سر";
                             elseif($all_obseravation_info['roleIn']==="Observer")

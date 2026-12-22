@@ -579,3 +579,7 @@ Found by installing the project from scratch on PHP 8.3 and MariaDB. Details in
   original code had the same fault.
 - With an odd number of members, the list of names showed one of them twice.
 - A test checks on every page that each button opens exactly one dialog.
+
+### 2026-12-22: "رئيس قاعة" spelled correctly in the observations
+
+- The table of a member's own observations said "رئيس فاعة".
